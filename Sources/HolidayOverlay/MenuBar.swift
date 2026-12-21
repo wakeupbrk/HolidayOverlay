@@ -166,7 +166,11 @@ struct ControlPanel: View {
             Text(settings.motion == .adaptive ? "20 fps at rest, up to 60 during action. Follows Low Power Mode." : settings.motion == .eco ? "15 fps at rest, up to 30 during action." : "30 fps at rest, up to 60 during action.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Divider()
-            VStack(spacing: 12) {
+            #if canImport(Sparkle)
+            UpdateControls()
+            Divider()
+            #endif
+            VStack(spacing: 10) {
                 HStack { Label("Sound effects", systemImage: "bell.fill"); Spacer(); Toggle("Sound effects", isOn: $settings.sound).labelsHidden() }
                 HStack { Label("Launch at login", systemImage: "power"); Spacer(); Toggle("Launch at login", isOn: Binding(get: { launchAtLogin }, set: setLaunchAtLogin)).labelsHidden() }
                 if !exactDock {

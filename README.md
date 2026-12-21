@@ -4,27 +4,51 @@
 
 **A little celebration on your Mac, all year round.**
 
-[**Download for Mac ↓**](https://github.com/wakeupbrk/HolidayOverlay/releases/latest/download/HolidayOverlay.tar) · [Gallery](GALLERY.md) · [Calendar](#themes) · [Controls](#controls) · [Build from source](#build-and-run)
+<a href="https://github.com/wakeupbrk/HolidayOverlay/releases/latest/download/HolidayOverlay.dmg"><img src="screenshots/download.svg" alt="Download Holiday Overlay for Mac" width="290"></a>
 
-macOS 13+ · Apple silicon & Intel · Swift + SpriteKit
+macOS 13 or later · Apple silicon and Intel
+
+**Open the download → Drag HolidayOverlay into Applications → Open it there**
+
+Look for the **❄ snowflake** in your menu bar. Decorations start automatically.
+
+[See all 20 themes](GALLERY.md) · [Controls](#controls) · [First launch help](#get-started)
 
 ![Santa flying over a snow-covered Dock](screenshots/christmas.png)
 
 </div>
 
-Watch snow settle on your Dock or let petals drift past while you type. The decorations let clicks through to your apps. Follow the calendar automatically or switch seasons whenever you like.
-
 ## Get started
 
 <img align="right" src="screenshots/panel.png" width="230" alt="Holiday Overlay settings">
 
-1. [Download HolidayOverlay.tar](https://github.com/wakeupbrk/HolidayOverlay/releases/latest/download/HolidayOverlay.tar) and double-click to unpack.
-2. Drag **HolidayOverlay.app** into **Applications** and open it.
-3. Click the **snowflake** in the menu bar. Choose **Change theme** to pick a theme or stay on **Automatic**.
+1. [Download the Mac installer](https://github.com/wakeupbrk/HolidayOverlay/releases/latest/download/HolidayOverlay.dmg) and double-click **HolidayOverlay.dmg**.
+2. Drag **HolidayOverlay** onto the **Applications** folder in the window. If you're updating, quit the old copy first and choose **Replace**.
+3. Open **HolidayOverlay** from Applications. Click the snowflake in the menu bar to pick a theme or leave it on **Automatic**.
 
-This build is ad hoc signed and hasn't been notarized by Apple. If macOS blocks the first launch, use **System Settings → Privacy & Security → Open Anyway** only if you trust this build.
+**No Terminal or Xcode needed.** You can eject the disk image after copying the app.
 
-No permissions are required for basic effects. Exact Dock sizing is [optional](#permissions).
+<details>
+<summary><strong>Mac blocked the first launch?</strong></summary>
+
+This build is ad hoc signed and hasn't been notarized by Apple. If you trust this download and macOS blocks it, open **System Settings → Privacy & Security** after trying to launch the app. Find HolidayOverlay and choose **Open Anyway** if offered.
+
+</details>
+
+<details>
+<summary><strong>Downloaded a ZIP or TAR instead?</strong></summary>
+
+Use the [Mac disk image](https://github.com/wakeupbrk/HolidayOverlay/releases/latest/download/HolidayOverlay.dmg) above. The green Code button downloads the source code. The TAR archive is an alternative for existing users.
+
+</details>
+
+### Updates
+
+**Already using version 1.2.1 or earlier?** Install this version once using the button above.
+
+Open **❄ → Preferences → Updates**. **Notify me** checks daily and asks before installation. Choose **Automatic** to download updates and install on quit, or **Manual** to check only when you press **Check Now**.
+
+Update checks fetch a signed feed from GitHub. Performance tracking and Sparkle system profiling are off. The app verifies update signatures before installation.
 
 ### Try it out
 
@@ -50,17 +74,6 @@ No permissions are required for basic effects. Exact Dock sizing is [optional](#
 | [![Halloween flyby](screenshots/halloween.png)](screenshots/halloween.png) | [![Spring flowers](screenshots/spring.png)](screenshots/spring.png) |
 
 *Captured with the app’s snapshot renderer on a mock desktop. [See all 20 themes →](#themes)*
-
-## Build and run
-
-You need macOS 13 or later and Xcode (or the Command Line Tools) with Swift 5.9 or later.
-
-```bash
-./build.sh        # builds a release binary and bundles build/HolidayOverlay.app
-./run.sh          # launches it (builds first if needed; --rebuild forces a fresh build)
-```
-
-The app has no Dock icon. Look for the **snowflake in the menu bar**.
 
 ## Controls
 
@@ -192,6 +205,17 @@ Flights, sweeps, clicks and stirring nearby particles can raise the frame rate. 
 ### Measuring rendering cost
 
 Run the snapshot tool with `--fps 15`, `20`, `30` or `60` to compare a fixed scene at different simulated rates. The tool reports Metal command-buffer time after warmup. It excludes window compositing, the light strip and CPU work. Use `--clean` to hide the mock windows.
+
+## Build and run
+
+Local development builds omit the updater. See [release packaging](RELEASING.md) for the Sparkle build. You need macOS 13 or later and Xcode (or the Command Line Tools) with Swift 5.9 or later.
+
+```bash
+./build.sh        # builds a release binary and bundles build/HolidayOverlay.app
+./run.sh          # launches it (builds first if needed; --rebuild forces a fresh build)
+```
+
+The app has no Dock icon. Look for the **snowflake in the menu bar**.
 
 ## Project layout
 

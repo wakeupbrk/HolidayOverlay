@@ -1,5 +1,5 @@
 # The 20 scenes
-[Download for Mac](https://github.com/wakeupbrk/HolidayOverlay/releases/latest/download/HolidayOverlay.tar) · [Calendar and controls](README.md#themes)
+[Download for Mac](https://github.com/wakeupbrk/HolidayOverlay/releases/latest/download/HolidayOverlay.dmg) · [Calendar and controls](README.md#themes)
 Open the snowflake menu and choose **Change theme**. Each preview brings the desktop decorations together so you can compare the flying characters, gifts, light strands and sweepers.
 
 | Christmas | Winter |

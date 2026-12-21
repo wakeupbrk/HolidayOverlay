@@ -6,6 +6,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hotKey: HotKey?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        #if canImport(Sparkle)
+        Updates.shared.start()
+        #endif
         OverlayManager.shared.start()
         menuBar = MenuBarController()
         hotKey = HotKey { OverlayManager.shared.toggle() }
