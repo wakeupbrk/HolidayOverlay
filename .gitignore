@@ -1,0 +1,7 @@
+.work/
+.build/
+build/
+.swiftpm/
+.DS_Store
+._*
+*.tar

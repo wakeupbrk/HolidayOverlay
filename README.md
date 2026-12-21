@@ -1,0 +1,228 @@
+<div align="center">
+
+# ❄︎ Holiday Overlay
+
+**A little celebration on your Mac, all year round.**
+
+[**Download for Mac ↓**](https://github.com/wakeupbrk/HolidayOverlay/releases/latest/download/HolidayOverlay.tar) · [20 themes](#themes) · [Controls](#controls) · [Build from source](#build-and-run)
+
+macOS 13+ · Apple silicon & Intel · Swift + SpriteKit
+
+![Santa flying over a snow-covered Dock](screenshots/christmas.png)
+
+</div>
+
+Watch snow settle on your Dock or let petals drift past while you type. The decorations let clicks through to your apps. Follow the calendar automatically or switch seasons whenever you like.
+
+## Get started
+
+<img align="right" src="screenshots/panel.png" width="230" alt="Holiday Overlay settings">
+
+1. [Download HolidayOverlay.tar](https://github.com/wakeupbrk/HolidayOverlay/releases/latest/download/HolidayOverlay.tar) and double-click to unpack.
+2. Drag **HolidayOverlay.app** into **Applications** and open it.
+3. Click the **snowflake** in the menu bar. Choose **Change** to pick a theme or stay on **Automatic**.
+
+This build is ad hoc signed and hasn't been notarized by Apple. If macOS blocks the first launch, use **System Settings → Privacy & Security → Open Anyway** only if you trust this build.
+
+No permissions are required for basic effects. Exact Dock sizing is [optional](#permissions).
+
+### Try it out
+
+- Press **⌃ ⌥ ⌘ C** to hide or restore the scene.
+- Choose **Send Santa** in Christmas mode for an instant flyby.
+- Hit **Clear Dock** to watch the snowplow go to work.
+- Turn on **Launch at login** to start each day with the current theme.
+
+<br clear="right">
+
+## A change of season
+
+| 🎃 Halloween | 🌸 Spring |
+| :---: | :---: |
+| [![Halloween flyby](screenshots/halloween.png)](screenshots/halloween.png) | [![Spring flowers](screenshots/spring.png)](screenshots/spring.png) |
+
+*Captured with the app’s snapshot renderer on a mock desktop. [See all 20 themes →](#themes)*
+
+## Build and run
+
+You need macOS 13 or later and Xcode (or the Command Line Tools) with Swift 5.9 or later.
+
+```bash
+./build.sh        # builds a release binary and bundles build/HolidayOverlay.app
+./run.sh          # launches it (builds first if needed; --rebuild forces a fresh build)
+```
+
+The app has no Dock icon. Look for the **snowflake in the menu bar**.
+
+## Controls
+
+| Action | How |
+|---|---|
+| Open settings | Click the snowflake |
+| Turn everything on/off | **⌃⌥⌘C** anywhere, right-click the snowflake, or the switch at the top of the panel |
+| Pick a holiday, or go back to the calendar | **Change** next to the theme name at the top of the panel |
+| Show or hide one decoration | The four tiles (their names follow the theme, e.g. Snow / Lights / Tree / Santa) |
+| Snow amount, wind, how often Santa flies | The sliders |
+| Light colors | Warm white / Cool / Multicolor |
+| Santa (or this theme's flyer) right now | **Send Santa** (the button is renamed per theme) |
+| Clear the Dock | **Clear Dock** (sends the snowplow, or this theme's sweeper) |
+| Make the Dock snow fit exactly | **Fit snow to Dock exactly → Allow…** (optional, see Permissions) |
+| Sounds (off by default) | **Sound effects** toggle |
+| Start with your Mac | **Launch at login** toggle |
+| Quit | **Quit Holiday Overlay** in the panel (⌘Q while it's open) |
+
+Settings are saved automatically and restored on the next launch.
+
+### Things you can click
+
+The overlay ignores the mouse everywhere except these:
+
+- **The tree:** its lights run a quick chase and the star bursts with sparkles.
+- **Santa, while he's flying:** he says "Ho ho ho!" and drops a bonus present.
+- **A present on the ground:** it pops open into confetti.
+
+Snow also swirls away from your cursor as you move it.
+
+## Themes
+
+Each theme swaps every part of the scene: what falls from the sky, the light colours, the
+centrepiece next to the Dock, what flies past and what it drops, what piles up on the Dock, and
+the little machine that clears it. Themes cross-fade when they change.
+
+| Theme | Falls | Centrepiece | Flies past | Automatic dates |
+|---|---|---|---|---|
+| 🎆 New Year | Confetti | Countdown clock | Rocket | Dec 28 – Jan 4 |
+| ❄️ Winter | Snow | Snowman | Snowy owl | Filler, Dec–Feb |
+| 🧧 Lunar New Year | Plum petals | Plum tree with lanterns | Dragon | A week before to two weeks after |
+| 💝 Valentine's Day | Hearts | Rose heart topiary | Heart balloon | Feb 7–14 |
+| ☘️ St Patrick's Day | Shamrocks | Rainbow and pot of gold | Rainbow balloon | Mar 10–17 |
+| 🎨 Holi | Colour powder | Colour bowls | Rainbow balloon | 5 days before to the day after |
+| 🐣 Easter | Petals | Egg tree | Bunny balloon | Two weeks before to Easter Monday |
+| 🌷 Spring | Blossom | Tulips | Bluebird | Filler, Mar–May |
+| ☀️ Summer | Dandelion seeds | Beach umbrella and sandcastle | Kite | Filler, Jun–Aug |
+| 🥮 Mid-Autumn | Leaves | Moon and mooncakes | Moon rabbit | 5 days before to 2 after |
+| 🍁 Autumn | Leaves | Autumn tree | Crow | Filler, Sep–Nov |
+| 🎃 Halloween | Embers and bats | Jack-o'-lanterns and cat | Witch | Oct 17–31 |
+| 🪔 Diwali | Sparks | Lamp and rangoli | Rocket | 6 days before to the day after |
+| 🦃 Thanksgiving | Leaves | Cornucopia | Geese | The week before to 3 days after (US) |
+| 🕎 Hanukkah | Snow | Menorah | Dreidel | The eve, then all eight nights |
+| 🎄 Christmas | Snow | Tree with gifts | Santa's sleigh | Dec 1–27 |
+| 🌙 Ramadan & Eid | Stars | Lanterns and crescent | Crescent lantern | Ramadan, Eid al-Fitr, Eid al-Adha |
+| 🌱 Nowruz | Blossoms | Sabzeh and goldfish | Dove | Mar 16 – Apr 2 |
+| 💀 Día de Muertos | Marigold petals | Marigold altar | Monarch butterfly | Oct 28 – Nov 2 |
+| 💦 Songkran | Water drops | Water bowl | Rain cloud | Apr 10–16 |
+
+**Automatic** (the default) shows whatever the calendar says today. When holidays overlap, the
+shorter one wins, so the day itself always gets its own theme (Halloween beats Autumn, Christmas
+Eve and Day beat Hanukkah if they coincide). Days with no holiday get the season: Winter, Spring,
+Summer or Autumn. The panel shows what comes next and when.
+
+The last four in the table are **opt-in**: they're in the picker, but Automatic only uses them if
+you tick them under **Change → Include in Automatic**.
+
+**Picking a theme** in **Change** pins it until you choose **Automatic** again.
+
+How the dates are worked out: Easter by the usual computus; Lunar New Year and Mid-Autumn from
+the Chinese calendar; Hanukkah from the Hebrew calendar; Ramadan and the Eids from the Umm al-Qura
+Islamic calendar, which can differ by a day from local moon sightings. Holi and Diwali come from a
+built-in table for 2025–2036; outside those years they fall back to the season.
+
+## Behaviour
+
+- **Snow on the Dock builds up** while it snows: it's full after about 7 minutes at the default snow
+  amount, or about 4 at "Blizzard". When it's full, or every 10–15 minutes once there's a decent
+  layer, a little snowplow (with an elf driving) comes along the Dock. It pushes the snow off the
+  end in a spray and leaves a light dusting behind. **Clear Dock** sends it right away.
+- **The drift follows the Dock** as it grows and shrinks with your open apps, sliding to the new
+  length. The tree moves with it.
+
+- **Full-screen apps:** the decorations hide while a full-screen app (a video, a game) is in
+  front, and come back on your normal desktop.
+- **Multiple displays:** each display gets snow and lights. The tree, the Dock drift and Santa
+  appear on the display with the Dock. Plugging displays in or out, changing resolution, and
+  moving or resizing the Dock are handled automatically.
+- **Dock on the left or right:** the drift is hidden and the tree moves to the bottom-right corner.
+- **Turning it off:** everything fades out and rendering stops completely (0% CPU). Rendering also
+  pauses while the display sleeps or the screen is locked.
+
+## Permissions
+
+None are needed:
+
+- The hotkey uses Carbon's `RegisterEventHotKey`, which needs no Accessibility or Input
+  Monitoring permission.
+- The Dock's position is read from the screen layout and the Dock's own preferences. Its length
+  is estimated from how many icons it has (calibrated to a real Dock). Minimised windows in the
+  Dock can't be counted this way.
+- **Optional:** **Fit snow to Dock exactly → Allow…** asks macOS for Accessibility access. With it,
+  the app reads the Dock's exact size, including minimised windows. Nothing else uses it. Because
+  `build.sh` signs the app ad hoc, macOS treats each rebuild as a new app, so you'd need to allow
+  it again after rebuilding.
+- Full-screen detection uses the system window list, which needs no permission.
+- **Launch at login** uses `SMAppService`. macOS may show a "Login item added" notification,
+  and you can manage the item in System Settings → General → Login Items.
+
+## Performance
+
+Measured on an Apple Silicon MacBook Pro with default settings:
+
+- About 5–6% CPU while running. With snow at maximum ("Blizzard") it's about 7–8%.
+- 0% when turned off.
+
+To keep it light:
+
+- The lights run on Core Animation, so the system animates the twinkle and the app does no
+  per-frame work for them.
+- The SpriteKit scene renders at 30 fps when things are calm, and switches to 60 fps while you
+  stir the snow with the cursor, Santa is flying, or presents are falling.
+
+Most of the remaining cost is the fixed overhead of driving a full-screen Metal view.
+
+## Project layout
+
+```
+Sources/HolidayOverlay/
+  main.swift            app entry, AppDelegate
+  OverlayManager.swift  one overlay per display: show/hide, sleep/lock, full-screen, Dock polling
+  HolidayScene.swift    the SpriteKit scene: frame loop, cursor, click-through hit testing, clicks
+  Snow.swift            parallax snow with cursor swirl
+  Lights.swift          Core Animation string lights
+  Theme.swift           ThemeID and the pieces a theme is made of
+  ThemeDefs.swift       the 20 themes: names, colours, particles, flyers, drift, sweeper
+  ThemeCalendar.swift   which theme is on for a date, and what's next
+  ArtKit.swift          shared drawing helpers, particles and dropped items
+  ArtCenterpieces.swift each theme's centrepiece
+  ArtFlyers.swift       flyers, sweepers and Dock drift textures
+  Tree.swift            the centrepiece node: lights, topper, things around its base
+  DockSnow.swift        the Dock drift (build-up, resizing) and the sweeper
+  Santa.swift           Santa's sleigh, the generic flyer, flight path, dropped items
+  Effects.swift         sparkle trail and bursts, confetti, snow puffs, speech bubble
+  Textures.swift        all the art, drawn with Core Graphics
+  DockGeometry.swift    finds the Dock without permissions
+  HotKey.swift          global ⌃⌥⌘C via Carbon
+  MenuBar.swift         status item and SwiftUI control panel
+  Sound.swift           synthesized sleigh bells and pop
+  Settings.swift        UserDefaults-backed settings
+  Snapshot.swift        developer tools (see below)
+```
+
+### Developer tools
+
+These are useful when screen capture isn't available:
+
+```bash
+# Render the scene offscreen over a mock desktop to a PNG
+.build/release/HolidayOverlay --snapshot out.png --seconds 5 --santa 0.5
+# ...with a full Dock drift and the plow mid-sweep
+.build/release/HolidayOverlay --snapshot plow.png --seconds 6 --dock-depth 1 --plow 0.5
+# ...in a given theme (ids: christmas, winter, newYear, lunarNewYear, valentines, stPatricks, holi,
+#    easter, spring, summer, midAutumn, autumn, halloween, diwali, thanksgiving, hanukkah,
+#    ramadanEid, nowruz, diaDeMuertos, songkran), stopping when the flyer reaches x = 860
+.build/release/HolidayOverlay --snapshot h.png --theme halloween --seconds 30 --santa 0.2 --flyer-x 860
+# Render the control panel's layout
+.build/release/HolidayOverlay --panel-snapshot panel.png
+# List which theme Automatic picks on each day of a year (all opt-ins on)
+.build/release/HolidayOverlay --calendar 2027
+# Print the frame rate every 5 seconds
+HOLIDAY_DEBUG=1 build/HolidayOverlay.app/Contents/MacOS/HolidayOverlay
+```
