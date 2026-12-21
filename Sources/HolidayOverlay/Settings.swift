@@ -1,6 +1,18 @@
 import Foundation
 import Combine
 
+enum MotionMode: String, CaseIterable {
+    case eco = "Eco", adaptive = "Adaptive", smooth = "Smooth"
+
+    func fps(active: Bool, lowPower: Bool) -> Int {
+        switch self {
+        case .eco: return active ? 30 : 15
+        case .adaptive: return lowPower ? (active ? 30 : 15) : (active ? 60 : 20)
+        case .smooth: return active ? 60 : 30
+        }
+    }
+}
+
 enum LightStyle: String, CaseIterable, Identifiable {
     case warm, cool, multicolor
     var id: String { rawValue }
@@ -19,6 +31,7 @@ final class Settings: ObservableObject {
 
     private let defaults = UserDefaults.standard
 
+    @Published var motion: MotionMode { didSet { save(motion.rawValue, "motion") } }
     @Published var enabled: Bool { didSet { save(enabled, "enabled") } }
     @Published var snow: Bool { didSet { save(snow, "snow") } }
     @Published var lights: Bool { didSet { save(lights, "lights") } }
@@ -49,6 +62,7 @@ final class Settings: ObservableObject {
             "sound": false, "snowAmount": 0.5, "wind": 0.15, "santaFrequency": 0.5,
             "lightStyle": LightStyle.multicolor.rawValue, "themeMode": "auto", "optInThemes": [String](),
         ])
+        motion = MotionMode(rawValue: defaults.string(forKey: "motion") ?? "") ?? .adaptive
         enabled = defaults.bool(forKey: "enabled")
         snow = defaults.bool(forKey: "snow")
         lights = defaults.bool(forKey: "lights")

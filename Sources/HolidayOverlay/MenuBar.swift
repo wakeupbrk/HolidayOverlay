@@ -74,51 +74,101 @@ struct ControlPanel: View {
     @State private var plowNote: String?
     @State private var exactDock = AXIsProcessTrusted()
 
+    @State private var preferences = CommandLine.arguments.contains("--preferences")
+    private let mint = Color(red: 0.53, green: 0.94, blue: 0.81)
+
     var body: some View {
-        VStack(spacing: 10) {
-            masterSwitch
-            Group {
-                themeRow
-                featureGrid
-                sliders
-                Picker("Lights", selection: $settings.lightStyle) {
+        VStack(spacing: 14) {
+            HStack(spacing: 8) {
+                Image(systemName: "snowflake").foregroundStyle(mint)
+                Text("Holiday Overlay").font(.system(size: 14, weight: .semibold))
+                Spacer()
+                Toggle("Enable overlay", isOn: $settings.enabled).labelsHidden().toggleStyle(.switch).controlSize(.small)
+            }
+            themeRow
+            HStack(spacing: 20) {
+                tab("Scene", selected: true)
+                tab("Preferences", selected: false)
+                Spacer()
+                Text(HotKey.displayString).font(.caption.monospaced()).foregroundStyle(.secondary)
+                    .help("Toggle decorations")
+            }
+            .overlay(alignment: .bottom) { Divider() }
+            ZStack(alignment: .top) {
+                sceneControls.opacity(preferences ? 0 : 1).allowsHitTesting(!preferences).accessibilityHidden(preferences)
+                preferencesView.opacity(preferences ? 1 : 0).allowsHitTesting(preferences).accessibilityHidden(!preferences)
+            }
+            Divider()
+            HStack {
+                Circle().fill(settings.enabled ? mint : .secondary).frame(width: 6, height: 6)
+                Text(settings.enabled ? settings.motion.rawValue + " motion" : "Paused")
+                Spacer()
+                Button("Quit  ⌘Q", action: quit).buttonStyle(.plain).keyboardShortcut("q")
+            }.font(.caption).foregroundStyle(.secondary)
+        }
+        .padding(18).frame(width: 364)
+        .background(Color(red: 0.065, green: 0.093, blue: 0.13))
+        .environment(\.colorScheme, .dark).tint(mint)
+        .onAppear { exactDock = AXIsProcessTrusted() }
+    }
+
+    private func tab(_ title: String, selected scene: Bool) -> some View {
+        let active = scene != preferences
+        return Button { preferences = !scene } label: {
+            Text(title).font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(active ? mint : .secondary).padding(.bottom, 10)
+                .overlay(alignment: .bottom) { Capsule().fill(active ? mint : .clear).frame(height: 2) }
+        }.buttonStyle(.plain).accessibilityAddTraits(active ? .isSelected : [])
+    }
+
+    private var sceneControls: some View {
+        VStack(spacing: 14) {
+            featureGrid
+            sliders
+            HStack {
+                Text("Light color").font(.system(size: 12))
+                Spacer()
+                Picker("Light color", selection: $settings.lightStyle) {
                     ForEach(LightStyle.allCases) { Text($0.title).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .controlSize(.small)
-                HStack(spacing: 8) {
-                    Button(action: sendSanta) {
-                        Label("Send \(theme.flyerName)", systemImage: "gift.fill")
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                            .font(.system(size: 12, weight: .semibold))
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Color(nsColor: theme.accent))
-                    Button {
-                        plowNote = clearDock() ? nil : "The sweeper needs the Dock along the bottom of the screen and showing."
-                    } label: {
-                        Label("Clear Dock", systemImage: "truck.pickup.side.fill")
-                            .font(.system(size: 12, weight: .semibold))
-                            .frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(Color(red: 0.93, green: 0.6, blue: 0.1))
-                    .help("Send the little machine to clear the Dock")
-                }
-                if let note = plowNote {
-                    Text(note).font(.caption2).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
+                }.labelsHidden().pickerStyle(.segmented).controlSize(.small).frame(width: 215)
+            }.disabled(!settings.lights)
+            HStack(spacing: 10) {
+                action("Send \(theme.flyerName)", "paperplane.fill", true, sendSanta)
+                action("Clear Dock", "sparkles", false) {
+                    plowNote = clearDock() ? nil : "Show the Dock along the bottom of the screen to sweep it."
                 }
             }
-            .disabled(!settings.enabled)
-            .opacity(settings.enabled ? 1 : 0.45)
-            .animation(.easeInOut(duration: 0.2), value: settings.enabled)
+            if let note = plowNote { Text(note).font(.caption) }
+        }
+    }
 
+    private func action(_ title: String, _ symbol: String, _ primary: Bool, _ perform: @escaping () -> Void) -> some View {
+        Button(action: perform) {
+            Label(title, systemImage: symbol).font(.system(size: 12, weight: .semibold))
+                .lineLimit(1).minimumScaleFactor(0.75).frame(maxWidth: .infinity, minHeight: 34)
+                .foregroundStyle(primary ? Color.black : .white)
+                .background(primary ? mint : .white.opacity(0.09), in: RoundedRectangle(cornerRadius: 9))
+        }.buttonStyle(.plain)
+    }
+
+    private var preferencesView: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack {
+                Label("Motion", systemImage: "speedometer").font(.system(size: 12, weight: .medium))
+                Picker("Motion", selection: $settings.motion) {
+                    ForEach(MotionMode.allCases, id: \.self) { mode in
+                        Text(mode.rawValue).tag(mode)
+                    }
+                }
+                .labelsHidden().pickerStyle(.segmented).controlSize(.small)
+                .help("Eco saves power. Adaptive follows Low Power Mode. Smooth keeps a higher resting frame rate.")
+            }
+            Text(settings.motion == .adaptive ? "20 fps at rest, up to 60 during action. Follows Low Power Mode." : settings.motion == .eco ? "15 fps at rest, up to 30 during action." : "30 fps at rest, up to 60 during action.")
+                .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Divider()
-            VStack(spacing: 6) {
-                Toggle(isOn: $settings.sound) { Label("Sound effects", systemImage: "bell.fill") }
-                Toggle(isOn: Binding(get: { launchAtLogin }, set: setLaunchAtLogin)) { Label("Launch at login", systemImage: "power") }
+            VStack(spacing: 12) {
+                HStack { Label("Sound effects", systemImage: "bell.fill"); Spacer(); Toggle("Sound effects", isOn: $settings.sound).labelsHidden() }
+                HStack { Label("Launch at login", systemImage: "power"); Spacer(); Toggle("Launch at login", isOn: Binding(get: { launchAtLogin }, set: setLaunchAtLogin)).labelsHidden() }
                 if !exactDock {
                     HStack {
                         Label("Fit snow to Dock exactly", systemImage: "dock.rectangle")
@@ -148,56 +198,27 @@ struct ControlPanel: View {
             .controlSize(.mini)
             .font(.system(size: 12))
 
-            Divider()
-            Button(action: quit) {
-                HStack { Text("Quit Holiday Overlay"); Spacer(); Text("⌘Q").foregroundStyle(.secondary) }
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .keyboardShortcut("q")
-            .font(.system(size: 12))
         }
-        .padding(12)
-        .frame(width: 290)
-        .onAppear { exactDock = AXIsProcessTrusted() }
-    }
-
-    private var masterSwitch: some View {
-        Button { settings.enabled.toggle() } label: {
-            HStack(spacing: 12) {
-                ZStack {
-                    Circle().fill(settings.enabled
-                                  ? AnyShapeStyle(LinearGradient(colors: [Color(red: 0.9, green: 0.2, blue: 0.25), Color(red: 0.6, green: 0.05, blue: 0.12)], startPoint: .top, endPoint: .bottom))
-                                  : AnyShapeStyle(Color.secondary.opacity(0.25)))
-                    Image(systemName: "snowflake").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white)
-                }
-                .frame(width: 34, height: 34)
-                .shadow(color: settings.enabled ? Color.red.opacity(0.35) : .clear, radius: 6, y: 2)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text("Holiday Overlay").font(.system(size: 14, weight: .bold))
-                        .fixedSize()
-                    Text(settings.enabled ? "On" : "Off")
-                        .font(.system(size: 12)).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Toggle("", isOn: $settings.enabled).toggleStyle(.switch).labelsHidden()
-            }
-            .padding(10)
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.primary.opacity(0.05)))
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(.plain)
     }
 
     private var theme: Theme { settings.activeThemeID.theme }
 
+    private static var preview: (ThemeID, CGImage)?
+    private var previewImage: CGImage {
+        let id = settings.activeThemeID
+        if let (cachedID, image) = Self.preview, cachedID == id { return image }
+        let image = id.theme.centerpiece.texture.cgImage()
+        Self.preview = (id, image)
+        return image
+    }
+
     private var featureGrid: some View {
         HStack(spacing: 6) {
             FeatureChip(title: theme.particleName, symbol: theme.id == .christmas || theme.id == .winter || theme.id == .hanukkah ? "snowflake" : "sparkles",
-                        isOn: $settings.snow, tint: .cyan)
-            FeatureChip(title: "Lights", symbol: "lightbulb.fill", isOn: $settings.lights, tint: .yellow)
-            FeatureChip(title: theme.centerpieceName, symbol: theme.id == .christmas ? "tree.fill" : "star.fill", isOn: $settings.tree, tint: .green)
-            FeatureChip(title: theme.flyerName, symbol: "gift.fill", isOn: $settings.santa, tint: .red)
+                        isOn: $settings.snow, tint: mint)
+            FeatureChip(title: "Lights", symbol: "lightbulb.fill", isOn: $settings.lights, tint: mint)
+            FeatureChip(title: theme.centerpieceName, symbol: theme.id == .christmas ? "tree.fill" : "star.fill", isOn: $settings.tree, tint: mint)
+            FeatureChip(title: theme.flyerName, symbol: "gift.fill", isOn: $settings.santa, tint: mint)
         }
     }
 
@@ -213,13 +234,27 @@ struct ControlPanel: View {
                 subtitle += " · next: \(n.id.title), \(f.string(from: n.date))"
             }
         }
-        return HStack(spacing: 8) {
-            Text(active.emoji).font(.system(size: 22))
-            VStack(alignment: .leading, spacing: 1) {
-                Text(active.title).font(.system(size: 12.5, weight: .semibold)).lineLimit(1)
-                Text(subtitle).font(.system(size: 10)).foregroundStyle(.secondary).lineLimit(1).minimumScaleFactor(0.8)
+        return ZStack(alignment: .leading) {
+            LinearGradient(colors: [Color(red: 0.09, green: 0.17, blue: 0.26), Color(nsColor: theme.accent).opacity(0.55)], startPoint: .leading, endPoint: .bottomTrailing)
+            Canvas { context, size in
+                for i in 0..<52 {
+                    let point = CGPoint(x: (i * 137) % 328, y: (i * 47) % 110)
+                    let r: CGFloat = i % 5 == 0 ? 2 : 1
+                    context.fill(Path(ellipseIn: CGRect(origin: point, size: CGSize(width: r, height: r))), with: .color(.white.opacity(0.55)))
+                }
+                for i in 0...2 {
+                    let rect = CGRect(x: 110 + i * 54, y: 83 + i * 6, width: 290, height: 85)
+                    context.fill(Path(ellipseIn: rect), with: .color(.white.opacity(0.13)))
+                }
             }
-            Spacer(minLength: 4)
+            HStack {
+                Spacer()
+                Image(decorative: previewImage, scale: 3)
+                    .resizable().scaledToFit().frame(width: 102, height: 102)
+            }.padding(.trailing, 6)
+            VStack(alignment: .leading, spacing: 5) {
+                Text(active.title).font(.system(size: 24, weight: .bold, design: .rounded)).lineLimit(1).minimumScaleFactor(0.65)
+                Text(subtitle).font(.system(size: 11)).foregroundStyle(.white.opacity(0.8)).lineLimit(1).minimumScaleFactor(0.8)
             Menu {
                 Picker("Theme", selection: $settings.themeMode) {
                     Text("📅  Automatic (follows the calendar)").tag("auto")
@@ -238,20 +273,18 @@ struct ControlPanel: View {
                     }
                 }
             } label: {
-                Text("Change")
-            }
-            .menuStyle(.borderlessButton)
-            .fixedSize()
-        }
-        .padding(.horizontal, 10).padding(.vertical, 7)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.primary.opacity(0.05)))
+                Text("Change theme").font(.caption.weight(.semibold))
+            }.menuStyle(.borderlessButton).fixedSize().padding(.horizontal, 9).padding(.vertical, 4)
+                .background(.white.opacity(0.15), in: Capsule()).padding(.top, 5).tint(.white)
+            }.frame(width: 198, alignment: .leading).padding(.leading, 15)
+        }.frame(height: 110).clipShape(RoundedRectangle(cornerRadius: 14))
     }
 
     private var sliders: some View {
-        VStack(spacing: 4) {
+        VStack(spacing: 8) {
             LabeledSlider(title: theme.particleName, symbol: "cloud.snow.fill", value: $settings.snowAmount, range: 0...1)
             LabeledSlider(title: "Wind", symbol: "wind", value: $settings.wind, range: -1...1)
-            LabeledSlider(title: theme.flyerName, symbol: "sparkles", value: $settings.santaFrequency, range: 0...1)
+            LabeledSlider(title: "Frequency", symbol: "sparkles", value: $settings.santaFrequency, range: 0...1)
         }
     }
 
@@ -278,16 +311,17 @@ private struct FeatureChip: View {
                 Image(systemName: symbol)
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(isOn ? tint : .secondary)
-                Text(title).font(.system(size: 10, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
+                Text(title).font(.system(size: 11, weight: .semibold)).lineLimit(1).minimumScaleFactor(0.7)
                     .foregroundStyle(isOn ? .primary : .secondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, 7)
-            .background(RoundedRectangle(cornerRadius: 8).fill(isOn ? tint.opacity(0.16) : Color.primary.opacity(0.04)))
-            .overlay(RoundedRectangle(cornerRadius: 8).stroke(isOn ? tint.opacity(0.4) : Color.primary.opacity(0.08)))
+            .background(RoundedRectangle(cornerRadius: 8).fill(isOn ? tint.opacity(0.09) : Color.primary.opacity(0.04)))
+            .overlay(RoundedRectangle(cornerRadius: 8).stroke(isOn ? tint.opacity(0.22) : Color.primary.opacity(0.08)))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityValue(isOn ? "On" : "Off")
         .help(isOn ? "Turn \(title.lowercased()) off" : "Turn \(title.lowercased()) on")
     }
 }
@@ -299,14 +333,26 @@ private struct LabeledSlider: View {
     @Binding var value: Double
     let range: ClosedRange<Double>
 
+    private var readout: String {
+        let n = Int((value * 100).rounded())
+        if range.lowerBound < 0 {
+            return n == 0 ? "Calm" : (n < 0 ? "← " : "→ ") + "\(abs(n))%"
+        }
+        return "\(n)%"
+    }
+
     var body: some View {
         HStack(spacing: 8) {
             Label(title, systemImage: symbol)
                 .font(.system(size: 11))
                 .foregroundStyle(.secondary)
                 .lineLimit(1).minimumScaleFactor(0.75)
-                .frame(width: 78, alignment: .leading)
-            Slider(value: $value, in: range).controlSize(.mini)
+                .frame(width: 90, alignment: .leading)
+            Slider(value: $value, in: range)
+                .controlSize(.small).accessibilityLabel(title)
+                .accessibilityValue(readout)
+            Text(readout).monospacedDigit().font(.caption)
+                .frame(width: 48, alignment: .trailing)
         }
     }
 }

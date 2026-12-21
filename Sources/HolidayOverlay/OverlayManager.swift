@@ -80,6 +80,11 @@ final class OverlayManager {
         nc.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
             self?.rebuild()
         }
+        nc.addObserver(forName: .NSProcessInfoPowerStateDidChange, object: nil, queue: .main) { [weak self] _ in
+            guard let self else { return }
+            let lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+            for overlay in self.overlays.values { overlay.scene.lowPower = lowPower }
+        }
         let ws = NSWorkspace.shared.notificationCenter
         ws.addObserver(forName: NSWorkspace.screensDidSleepNotification, object: nil, queue: .main) { [weak self] _ in
             self?.screensAsleep = true; self?.updatePaused()
@@ -239,7 +244,12 @@ final class OverlayManager {
 
     private func startDockPolling() {
         dockTimer?.invalidate()
-        let t = Timer(timeInterval: 2.0, repeats: true) { [weak self] _ in self?.refreshDock(); self?.checkFullScreen(); self?.refreshTheme() }
+        let t = Timer(timeInterval: 2.0, repeats: true) { [weak self] _ in
+            guard let self, !self.screensAsleep, !self.sessionLocked else { return }
+            self.refreshDock()
+            self.checkFullScreen()
+            self.refreshTheme()
+        }
         t.tolerance = 0.5
         RunLoop.main.add(t, forMode: .common)
         dockTimer = t
@@ -287,7 +297,7 @@ final class OverlayManager {
         let view = OverlaySKView(frame: CGRect(origin: .zero, size: screen.frame.size))
         view.allowsTransparency = true
         view.ignoresSiblingOrder = true
-        view.preferredFramesPerSecond = 60
+        view.preferredFramesPerSecond = settings.motion.fps(active: false, lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled)
         view.shouldCullNonVisibleNodes = false  // everything is on screen; culling checks are wasted work
         view.autoresizingMask = [.width, .height]
         panel.contentView = view

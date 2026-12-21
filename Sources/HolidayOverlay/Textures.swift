@@ -156,35 +156,23 @@ enum Tex {
 
     /// Draws a bulb in a 14×24 box; the socket's top center is at (7, 22.3).
     static func drawBulb(_ ctx: CGContext, _ color: CGColor, lit: Bool) {
-        // glass
-        let g = CGMutablePath()
-        g.move(to: CGPoint(x: 4, y: 17.5))
-        g.addCurve(to: CGPoint(x: 7, y: 1), control1: CGPoint(x: 0.2, y: 12), control2: CGPoint(x: 3.2, y: 3))
-        g.addCurve(to: CGPoint(x: 10, y: 17.5), control1: CGPoint(x: 10.8, y: 3), control2: CGPoint(x: 13.8, y: 12))
-        g.closeSubpath()
-        let dark = mix(color, rgb(0, 0, 0), lit ? 0.35 : 0.62)
-        let light = mix(color, rgb(1, 1, 1), lit ? 0.55 : 0.12)
-        fill(ctx, g) { ctx in
-            radial(ctx, CGPoint(x: 7, y: 9), 10,
-                   lit ? [rgb(1, 1, 0.97), light, color, dark] : [light, mix(color, rgb(0, 0, 0), 0.4), dark, dark],
-                   [0, 0.3, 0.65, 1], from: CGPoint(x: 6, y: 8))
+        let glass = CGPath(ellipseIn: CGRect(x: 0, y: 2, width: 14, height: 14), transform: nil)
+        let core = CGPoint(x: 7, y: 9)
+        let gold = hex(0xf8c673)
+        Art.stroke(ctx, CGPath(rect: CGRect(x: 7, y: 17, width: 0.01, height: 5.3), transform: nil), gold, 1)
+        Art.cylinder(ctx, CGPath(roundedRect: CGRect(x: 4, y: 15, width: 6, height: 4), cornerWidth: 1, cornerHeight: 1, transform: nil), gold)
+        fill(ctx, glass) { ctx in
+            radial(ctx, core, 8, [lit ? hex(0xfff9e7) : color, color, mix(color, hex(0x132538), 0.45)], [0, 0.62, 1])
         }
-        ctx.setStrokeColor(mix(dark, rgb(0, 0, 0, 1), 0.3)); ctx.setAlpha(0.35); ctx.setLineWidth(0.5)
-        ctx.addPath(g); ctx.strokePath(); ctx.setAlpha(1)
-        // specular highlight
-        ctx.setFillColor(rgb(1, 1, 1, lit ? 0.75 : 0.45))
-        ctx.fillEllipse(in: CGRect(x: 4.2, y: 9.5, width: 1.8, height: 5))
-        // socket
-        let s = CGPath(roundedRect: CGRect(x: 3.6, y: 16.5, width: 6.8, height: 7), cornerWidth: 1.5, cornerHeight: 1.5, transform: nil)
-        fill(ctx, s) { ctx in linear(ctx, CGPoint(x: 3.6, y: 0), CGPoint(x: 10.4, y: 0), [hex(0x2d5a32), hex(0x14361b), hex(0x0b2410)]) }
-        ctx.setStrokeColor(rgb(1, 1, 1, 0.15)); ctx.setLineWidth(0.4)
-        for y in stride(from: CGFloat(18), to: 23, by: 1.6) { ctx.move(to: CGPoint(x: 4, y: y)); ctx.addLine(to: CGPoint(x: 10, y: y)) }
-        ctx.strokePath()
+        Art.stroke(ctx, glass, mix(color, Art.white, 0.62), 0.65)
+        ctx.setFillColor(hex(0xffffff, 0.86))
+        ctx.fillEllipse(in: CGRect(x: 2.7, y: 11, width: 3, height: 2))
+        if lit { Art.solid(ctx, Art.star(core, 4.2, points: 4, inner: 0.26), hex(0xfffce0)) }
     }
 
-    static let bulbScale: CGFloat = 0.75
+    static let bulbScale: CGFloat = 0.88
     static let litSize = CGSize(width: 60, height: 64)
-    static let litAnchor = CGPoint(x: 0.5, y: (30 - 10 * 0.75 + 22.3 * 0.75) / 64)
+    static let litAnchor = CGPoint(x: 0.5, y: (30 + 12.3 * bulbScale) / 64)
     private static var litCache: [String: CGImage] = [:]
 
     /// A lit bulb with its bloom baked in: one sprite per bulb keeps the node count tiny.
@@ -445,7 +433,7 @@ enum Tex {
     static let sleighSize = CGSize(width: 124, height: 78)
 
     static let sleigh: SKTexture = make(sleighSize.width, sleighSize.height) { ctx in
-        let red = hex(0xd21f2b), darkRed = hex(0x7a0b14), gold = hex(0xf2c14e), skin = hex(0xf6c9a8)
+        let red = hex(0xd21f2b), darkRed = hex(0x7a0b14), gold = hex(0xf2c14e)
         // --- sack with presents (behind Santa)
         let sack = CGMutablePath()
         sack.move(to: CGPoint(x: 12, y: 36))
@@ -459,41 +447,38 @@ enum Tex {
         ctx.setFillColor(hex(0x2f6fd0)); ctx.fill(CGRect(x: 24, y: 62, width: 8, height: 7))
         ctx.setFillColor(hex(0xeef2f8)); ctx.fill(CGRect(x: 27.2, y: 62, width: 1.6, height: 7))
 
-        // --- Santa
-        // coat / torso
-        let torso = CGPath(ellipseIn: CGRect(x: 40, y: 26, width: 28, height: 32), transform: nil)
-        fill(ctx, torso) { ctx in radial(ctx, CGPoint(x: 52, y: 46), 22, [hex(0xf0353f), red, darkRed], [0, 0.55, 1], from: CGPoint(x: 48, y: 50)) }
-        // arm reaching forward for the reins
-        ctx.setStrokeColor(red); ctx.setLineWidth(6.5); ctx.setLineCap(.round)
-        ctx.move(to: CGPoint(x: 60, y: 46)); ctx.addQuadCurve(to: CGPoint(x: 76, y: 42), control: CGPoint(x: 70, y: 48)); ctx.strokePath()
-        ctx.setFillColor(rgb(1, 1, 1)); ctx.fillEllipse(in: CGRect(x: 73, y: 39, width: 6, height: 6))
-        ctx.setFillColor(hex(0x2b2b2b)); ctx.fillEllipse(in: CGRect(x: 77, y: 39.5, width: 5.5, height: 5.5)) // mitten
-        // beard
-        let beard = CGMutablePath()
-        beard.move(to: CGPoint(x: 52, y: 60))
-        beard.addCurve(to: CGPoint(x: 58, y: 40), control1: CGPoint(x: 48, y: 52), control2: CGPoint(x: 50, y: 40))
-        beard.addCurve(to: CGPoint(x: 68, y: 58), control1: CGPoint(x: 66, y: 40), control2: CGPoint(x: 70, y: 50))
-        beard.closeSubpath()
-        ctx.saveGState(); ctx.setShadow(offset: CGSize(width: 0, height: -1), blur: 2, color: rgb(0, 0, 0, 0.3))
-        ctx.setFillColor(rgb(0.98, 0.98, 1)); ctx.addPath(beard); ctx.fillPath(); ctx.restoreGState()
-        // face
-        ctx.setFillColor(skin); ctx.fillEllipse(in: CGRect(x: 54, y: 55, width: 12, height: 11))
-        ctx.setFillColor(hex(0xf08a8a, 0.8)); ctx.fillEllipse(in: CGRect(x: 61.5, y: 56.5, width: 4, height: 3))
-        ctx.setFillColor(hex(0x2b1a12)); ctx.fillEllipse(in: CGRect(x: 61, y: 60.5, width: 1.8, height: 1.8))
-        // moustache
-        ctx.setFillColor(rgb(1, 1, 1)); ctx.fillEllipse(in: CGRect(x: 59, y: 54.5, width: 9, height: 4))
-        ctx.fillEllipse(in: CGRect(x: 66, y: 57, width: 2.6, height: 2.6)) // nose highlight-ish
-        ctx.setFillColor(hex(0xf3a99a)); ctx.fillEllipse(in: CGRect(x: 65.5, y: 57.5, width: 3.2, height: 3))
-        // hat
+        // A three-quarter portrait with oversized features for desktop scale.
+        func oval(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ color: UInt32) {
+            Art.ball(ctx, CGPath(ellipseIn: CGRect(x: x, y: y, width: w, height: h), transform: nil), hex(color), shine: 0.22)
+        }
+        oval(36, 20, 39, 36, 0xc91637)
+        oval(39, 36, 37, 35, 0xfffaf0)
+        oval(46, 43, 29, 24, 0xffbf94)
+        for x: CGFloat in [54, 68] {
+            oval(x, 54, 3, 4, 0x271825)
+            oval(x + 0.5, 56, 1, 1, 0xffffff)
+            oval(x - 3, 50, 6, 3.5, 0xfa7971)
+            oval(x - 1.5, 59, 6, 2.2, 0xffffff)
+        }
+        for (x,y) in [(41,42),(46,36),(53,33),(61,34),(67,39)] {
+            oval(CGFloat(x), CGFloat(y), 13, 13, 0xfff9ed)
+        }
+        oval(59, 41, 9, 7, 0x781737)
+        oval(61, 41, 5, 3, 0xff7073)
+        oval(49, 45, 16, 7, 0xffffff)
+        oval(63, 45, 14, 7, 0xffffff)
+        oval(59, 49, 9, 7, 0xff8a72)
         let hat = CGMutablePath()
-        hat.move(to: CGPoint(x: 52, y: 64))
-        hat.addCurve(to: CGPoint(x: 40, y: 70), control1: CGPoint(x: 54, y: 74), control2: CGPoint(x: 46, y: 76))
-        hat.addCurve(to: CGPoint(x: 68, y: 64), control1: CGPoint(x: 52, y: 80), control2: CGPoint(x: 66, y: 74))
+        hat.move(to: CGPoint(x: 40, y: 62))
+        hat.addQuadCurve(to: CGPoint(x: 29, y: 60), control: CGPoint(x: 38, y: 70))
+        hat.addCurve(to: CGPoint(x: 74, y: 62), control1: CGPoint(x: 31, y: 80), control2: CGPoint(x: 67, y: 83))
         hat.closeSubpath()
-        fill(ctx, hat) { ctx in linear(ctx, CGPoint(x: 0, y: 76), CGPoint(x: 0, y: 62), [hex(0xf0353f), darkRed]) }
-        ctx.setFillColor(rgb(1, 1, 1)); ctx.fillEllipse(in: CGRect(x: 36, y: 66, width: 7, height: 7))
-        ctx.addPath(CGPath(roundedRect: CGRect(x: 51, y: 61.5, width: 18, height: 4.5), cornerWidth: 2.2, cornerHeight: 2.2, transform: nil))
-        ctx.fillPath()
+        Art.vfill(ctx, hat, hex(0xff4051), darkRed)
+        oval(24, 55, 11, 11, 0xfffaed)
+        Art.vfill(ctx, CGPath(roundedRect: CGRect(x: 39, y: 60, width: 38, height: 7), cornerWidth: 3.5, cornerHeight: 3.5, transform: nil), Art.white, hex(0xe5dddf))
+        oval(72, 34, 10, 10, 0xfff9ef)
+        oval(77, 36, 11, 10, 0x095649)
+        oval(81, 41, 5, 7, 0x116655)
 
         // --- sleigh body
         let body = CGMutablePath()
@@ -516,11 +501,10 @@ enum Tex {
         ctx.move(to: CGPoint(x: 5, y: 44)); ctx.addCurve(to: CGPoint(x: 20, y: 42.5), control1: CGPoint(x: 9, y: 49), control2: CGPoint(x: 16, y: 48))
         ctx.addCurve(to: CGPoint(x: 84, y: 32), control1: CGPoint(x: 34, y: 32.5), control2: CGPoint(x: 64, y: 30.5))
         ctx.strokePath()
-        ctx.setLineWidth(1.4)
-        ctx.move(to: CGPoint(x: 30, y: 26)); ctx.addCurve(to: CGPoint(x: 62, y: 24), control1: CGPoint(x: 38, y: 34), control2: CGPoint(x: 52, y: 16))
-        ctx.addArc(center: CGPoint(x: 64, y: 27), radius: 3, startAngle: -.pi / 2, endAngle: .pi, clockwise: false)
-        ctx.strokePath()
-        ctx.setFillColor(gold); ctx.fillEllipse(in: CGRect(x: 101, y: 39, width: 4, height: 4))
+        for x: CGFloat in [32, 45, 58, 71, 84] {
+            let star = Art.star(CGPoint(x: x, y: 24), x == 58 ? 7 : 3.5, inner: 0.48)
+            Art.vfill(ctx, star, hex(0xfff8c7), gold)
+        }
 
         // --- runner
         ctx.setStrokeColor(hex(0xb8892a)); ctx.setLineWidth(1.6)
@@ -538,22 +522,29 @@ enum Tex {
 
     static let reindeerSize = CGSize(width: 66, height: 56)
 
-    /// Two gallop frames. Faces right.
-    static let reindeerFrames: [SKTexture] = [0, 1].map { frame in
+    /// Eight gallop frames. Faces right.
+    static let reindeerFrames: [SKTexture] = (0..<8).map { frame in
         make(reindeerSize.width, reindeerSize.height) { ctx in
-            let fur = hex(0x9a6234), dark = hex(0x5e3a1c), belly = hex(0xd6aa78), antler = hex(0x6b4a2a)
+            let fur = hex(0xad5f35), dark = hex(0x5e3a1c), belly = hex(0xd6aa78), antler = hex(0xf1b975)
             ctx.setLineCap(.round)
             // legs (far side darker)
-            let legs: [(CGPoint, CGPoint, CGPoint)] = frame == 0
-                ? [(CGPoint(x: 18, y: 20), CGPoint(x: 6, y: 12), CGPoint(x: 2, y: 6)),   // back leg stretched back
+            typealias Leg = (CGPoint, CGPoint, CGPoint)
+            let extended: [Leg] =
+                [(CGPoint(x: 18, y: 20), CGPoint(x: 6, y: 12), CGPoint(x: 2, y: 6)),   // back leg stretched back
                    (CGPoint(x: 44, y: 20), CGPoint(x: 54, y: 12), CGPoint(x: 60, y: 8)),  // front leg stretched forward
                    (CGPoint(x: 21, y: 20), CGPoint(x: 12, y: 12), CGPoint(x: 9, y: 5)),
                    (CGPoint(x: 41, y: 20), CGPoint(x: 50, y: 11), CGPoint(x: 55, y: 5))]
-                : [(CGPoint(x: 18, y: 20), CGPoint(x: 22, y: 10), CGPoint(x: 16, y: 5)),  // tucked under
+            let tucked: [Leg] = [(CGPoint(x: 18, y: 20), CGPoint(x: 22, y: 10), CGPoint(x: 16, y: 5)),  // tucked under
                    (CGPoint(x: 44, y: 20), CGPoint(x: 38, y: 11), CGPoint(x: 44, y: 6)),
                    (CGPoint(x: 21, y: 20), CGPoint(x: 26, y: 11), CGPoint(x: 21, y: 4)),
                    (CGPoint(x: 41, y: 20), CGPoint(x: 34, y: 12), CGPoint(x: 39, y: 5))]
-            for (i, l) in legs.enumerated() {
+            for (i, start) in extended.enumerated() {
+                let phase = CGFloat(frame) * .pi / 4 + (i < 2 ? 1.3 : 0)
+                let t = 0.5 - 0.5 * cos(phase)
+                func blend(_ a: CGPoint, _ b: CGPoint) -> CGPoint {
+                    CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t + 2.5 * sin(phase))
+                }
+                let l: Leg = (start.0, blend(start.1, tucked[i].1), blend(start.2, tucked[i].2))
                 ctx.setStrokeColor(i < 2 ? mix(fur, rgb(0, 0, 0), 0.35) : fur); ctx.setLineWidth(3.2)
                 ctx.move(to: l.0); ctx.addQuadCurve(to: l.2, control: l.1); ctx.strokePath()
                 ctx.setFillColor(hex(0x2a1a0e)); ctx.fillEllipse(in: CGRect(x: l.2.x - 2, y: l.2.y - 1.8, width: 4, height: 3))
@@ -574,21 +565,30 @@ enum Tex {
             neck.addLine(to: CGPoint(x: 58, y: 40)); neck.addCurve(to: CGPoint(x: 49, y: 22), control1: CGPoint(x: 54, y: 34), control2: CGPoint(x: 54, y: 26))
             neck.closeSubpath()
             ctx.setFillColor(fur); ctx.addPath(neck); ctx.fillPath()
-            var headT = CGAffineTransform(translationX: 56, y: 43).rotated(by: -0.35).translatedBy(x: -56, y: -43)
-            let head = CGPath(ellipseIn: CGRect(x: 49, y: 38, width: 15, height: 10), transform: &headT)
-            fill(ctx, head) { ctx in linear(ctx, CGPoint(x: 0, y: 48), CGPoint(x: 0, y: 36), [mix(fur, rgb(1, 1, 1), 0.2), fur]) }
-            ctx.setFillColor(dark); ctx.fillEllipse(in: CGRect(x: 61.5, y: 37.5, width: 3.6, height: 3.2)) // nose
-            ctx.setFillColor(rgb(0.08, 0.05, 0.03)); ctx.fillEllipse(in: CGRect(x: 55.5, y: 44, width: 2.2, height: 2.2)) // eye
-            ctx.setFillColor(rgb(1, 1, 1, 0.9)); ctx.fillEllipse(in: CGRect(x: 56.4, y: 45.2, width: 0.8, height: 0.8))
-            // ear
-            ctx.setFillColor(dark); ctx.fillEllipse(in: CGRect(x: 47, y: 45, width: 7, height: 3.5))
-            // antlers
-            ctx.setStrokeColor(antler); ctx.setLineWidth(1.8)
-            ctx.move(to: CGPoint(x: 52, y: 47)); ctx.addQuadCurve(to: CGPoint(x: 44, y: 55), control: CGPoint(x: 46, y: 50))
-            ctx.move(to: CGPoint(x: 48, y: 51)); ctx.addLine(to: CGPoint(x: 50, y: 55.5))
-            ctx.move(to: CGPoint(x: 46, y: 53)); ctx.addLine(to: CGPoint(x: 41, y: 54))
-            ctx.move(to: CGPoint(x: 54, y: 47)); ctx.addQuadCurve(to: CGPoint(x: 52, y: 55.5), control: CGPoint(x: 51, y: 51))
+            // Cream bib, velvet ears and swept antlers.
+            func oval(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ shade: CGColor) {
+                ctx.setFillColor(shade)
+                ctx.fillEllipse(in: CGRect(x: x, y: y, width: w, height: h))
+            }
+            let cream = hex(0xffdfae)
+            oval(48, 26, 5, 13, cream)
+            ctx.setStrokeColor(antler); ctx.setLineWidth(2)
+            ctx.move(to: CGPoint(x: 51, y: 46))
+            ctx.addQuadCurve(to: CGPoint(x: 37, y: 54), control: CGPoint(x: 41, y: 46))
+            for x: CGFloat in [42,47,52] {
+                ctx.move(to: CGPoint(x: x, y: x == 42 ? 50 : 47))
+                ctx.addLine(to: CGPoint(x: x + 0.5, y: 54))
+            }
             ctx.strokePath()
+            oval(39, 41, 12, 6, dark)
+            oval(41, 42, 9, 3, hex(0xfda285))
+            oval(46, 34, 17, 15, fur)
+            oval(54, 34, 11, 8, cream)
+            oval(60, 37, 5, 4.5, hex(0x301f29))
+            oval(53, 41, 3.7, 4.5, hex(0x271a20))
+            oval(54, 43, 1.4, 1.4, Art.white)
+            oval(49, 38, 4.5, 2.4, hex(0xf58a71))
+            for x: CGFloat in [19,25,31] { oval(x, 25, 2.5, 2.5, cream) }
             // harness strap with a gold bell
             ctx.setStrokeColor(hex(0xb3121f)); ctx.setLineWidth(2.6)
             ctx.move(to: CGPoint(x: 42, y: 33)); ctx.addQuadCurve(to: CGPoint(x: 47, y: 21), control: CGPoint(x: 47, y: 28)); ctx.strokePath()
@@ -607,66 +607,39 @@ enum Tex {
     static let plowBladeTip = CGPoint(x: 72, y: 10)
     static let plowExhaust = CGPoint(x: 44, y: 38)
 
-    /// A cheerful little snowplow with an elf at the wheel. Faces right; the blade is at the front.
+    /// A cheerful little snowplow with a snowman at the wheel. Faces right; the blade is at the front.
     static let snowplow: SKTexture = make(plowSize.width, plowSize.height) { ctx in
-        let body = hex(0xf5a524), bodyDark = hex(0xc9760e), steel = hex(0x9aa6b4)
-        // caterpillar track
-        let track = CGPath(roundedRect: CGRect(x: 5, y: 1, width: 50, height: 11), cornerWidth: 5.5, cornerHeight: 5.5, transform: nil)
-        ctx.saveGState(); ctx.setShadow(offset: CGSize(width: 0, height: -1), blur: 2, color: rgb(0, 0, 0, 0.45))
-        ctx.setFillColor(hex(0x2b2f36)); ctx.addPath(track); ctx.fillPath(); ctx.restoreGState()
-        ctx.setStrokeColor(hex(0x4a515c)); ctx.setLineWidth(0.8)
-        for x in stride(from: CGFloat(9), to: 53, by: 4) { ctx.move(to: CGPoint(x: x, y: 1.5)); ctx.addLine(to: CGPoint(x: x, y: 3)); ctx.move(to: CGPoint(x: x, y: 10)); ctx.addLine(to: CGPoint(x: x, y: 11.5)) }
-        ctx.strokePath()
-        for x: CGFloat in [12, 24, 36, 48] {
-            ctx.setFillColor(hex(0x6b7380)); ctx.fillEllipse(in: CGRect(x: x - 3.6, y: 2.9, width: 7.2, height: 7.2))
-            ctx.setFillColor(hex(0xc4ccd6)); ctx.fillEllipse(in: CGRect(x: x - 1.5, y: 5, width: 3, height: 3))
+        let steel = hex(0x9aa6b4)
+        func box(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat, _ top: UInt32, _ bottom: UInt32) {
+            let path = CGPath(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerWidth: r, cornerHeight: r, transform: nil)
+            Art.vfill(ctx, path, hex(top), hex(bottom))
         }
-        // chassis
-        let chassis = CGPath(roundedRect: CGRect(x: 6, y: 11, width: 46, height: 14), cornerWidth: 3.5, cornerHeight: 3.5, transform: nil)
-        ctx.saveGState(); ctx.setShadow(offset: CGSize(width: 0, height: -1), blur: 2, color: rgb(0, 0, 0, 0.35))
-        ctx.setFillColor(body); ctx.addPath(chassis); ctx.fillPath(); ctx.restoreGState()
-        fill(ctx, chassis) { ctx in linear(ctx, CGPoint(x: 0, y: 25), CGPoint(x: 0, y: 11), [hex(0xffc95a), body, bodyDark], [0, 0.45, 1]) }
-        // hazard stripes along the chassis
-        ctx.saveGState(); ctx.addPath(chassis); ctx.clip()
-        ctx.setFillColor(hex(0x2b2f36, 0.85))
-        for x in stride(from: CGFloat(2), to: 56, by: 7) {
-            ctx.move(to: CGPoint(x: x, y: 11)); ctx.addLine(to: CGPoint(x: x + 3.5, y: 11)); ctx.addLine(to: CGPoint(x: x + 6, y: 15)); ctx.addLine(to: CGPoint(x: x + 2.5, y: 15)); ctx.closePath()
+        func dot(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ color: UInt32) {
+            ctx.setFillColor(hex(color))
+            ctx.fillEllipse(in: CGRect(x: x-r, y: y-r, width: r*2, height: r*2))
         }
-        ctx.fillPath(); ctx.restoreGState()
-        // cab
-        let cab = CGMutablePath()
-        cab.move(to: CGPoint(x: 10, y: 24)); cab.addLine(to: CGPoint(x: 11, y: 38))
-        cab.addQuadCurve(to: CGPoint(x: 14, y: 40), control: CGPoint(x: 11, y: 40))
-        cab.addLine(to: CGPoint(x: 34, y: 40)); cab.addQuadCurve(to: CGPoint(x: 37, y: 37), control: CGPoint(x: 37, y: 40))
-        cab.addLine(to: CGPoint(x: 39, y: 24)); cab.closeSubpath()
-        ctx.saveGState(); ctx.setShadow(offset: CGSize(width: 0, height: -1), blur: 2, color: rgb(0, 0, 0, 0.3))
-        ctx.setFillColor(body); ctx.addPath(cab); ctx.fillPath(); ctx.restoreGState()
-        fill(ctx, cab) { ctx in linear(ctx, CGPoint(x: 10, y: 0), CGPoint(x: 39, y: 0), [hex(0xffd06a), body, bodyDark], [0, 0.5, 1]) }
-        // window with an elf driver
-        let glass = CGPath(roundedRect: CGRect(x: 15, y: 27, width: 19, height: 10), cornerWidth: 2, cornerHeight: 2, transform: nil)
-        fill(ctx, glass) { ctx in
-            linear(ctx, CGPoint(x: 0, y: 37), CGPoint(x: 0, y: 27), [hex(0xcdeaff), hex(0x7fb4de), hex(0x4f86b8)])
-            ctx.setFillColor(hex(0xf6c9a8)); ctx.fillEllipse(in: CGRect(x: 22, y: 27.5, width: 6.5, height: 6.5))       // face
-            ctx.setFillColor(hex(0x2a8a4a))                                                                              // pointy hat
-            ctx.move(to: CGPoint(x: 21.5, y: 32.5)); ctx.addLine(to: CGPoint(x: 29, y: 32.5)); ctx.addLine(to: CGPoint(x: 31.5, y: 37.5)); ctx.closePath(); ctx.fillPath()
-            ctx.setFillColor(rgb(1, 1, 1)); ctx.fill(CGRect(x: 21.5, y: 31.6, width: 7.5, height: 1.4))
-            ctx.setFillColor(hex(0x2b1a12)); ctx.fillEllipse(in: CGRect(x: 26.3, y: 29.6, width: 1.2, height: 1.2))
-            ctx.setFillColor(rgb(1, 1, 1, 0.45))                                                                         // glare
-            ctx.move(to: CGPoint(x: 16, y: 36)); ctx.addLine(to: CGPoint(x: 19, y: 36)); ctx.addLine(to: CGPoint(x: 16.5, y: 28)); ctx.closePath(); ctx.fillPath()
+        // Snowcat with a panoramic cab, snowman pilot and striped bumper.
+        box(4, 0, 52, 15, 7.5, 0x344451, 0x111624)
+        for x: CGFloat in [12,24,36,48] {
+            dot(x, 7, 5, 0x8097a6); dot(x, 7, 3.5, 0x253347); dot(x, 7, 1.4, 0xffc767)
         }
-        // snow on the cab roof
-        ctx.saveGState(); ctx.setShadow(offset: CGSize(width: 0, height: -0.6), blur: 1.2, color: rgb(0.2, 0.3, 0.5, 0.45))
-        ctx.setFillColor(rgb(1, 1, 1))
-        ctx.addPath(CGPath(roundedRect: CGRect(x: 11.5, y: 39, width: 25, height: 3.2), cornerWidth: 1.6, cornerHeight: 1.6, transform: nil)); ctx.fillPath()
-        ctx.restoreGState()
-        // beacon base
-        ctx.setFillColor(hex(0x3a3f47)); ctx.fill(CGRect(x: 23, y: 41, width: 6, height: 1.6))
-        ctx.setFillColor(hex(0xffb020)); ctx.fillEllipse(in: CGRect(x: 23.4, y: 41.5, width: 5.2, height: 4.2))
-        // exhaust pipe
-        ctx.setFillColor(hex(0x50565f)); ctx.fill(CGRect(x: 42.5, y: 24, width: 3, height: 13))
-        ctx.setFillColor(hex(0x2b2f36)); ctx.fill(CGRect(x: 42, y: 36, width: 4, height: 2))
-        // headlight
-        ctx.setFillColor(hex(0xfff3b0)); ctx.fillEllipse(in: CGRect(x: 47.5, y: 18, width: 4.5, height: 4.5))
+        box(5, 13, 51, 13, 4, 0xff6548, 0xac142f)
+        box(7, 14, 47, 3, 1, 0xffe499, 0xffb143)
+        box(10, 19, 31, 22, 6, 0x19374c, 0x152034)
+        box(13, 22, 25, 17, 4, 0x9be8fa, 0x26728f)
+        dot(25, 29, 7.4, 0xfff9e9)
+        dot(24, 30, 1, 0x182932); dot(29, 30, 1, 0x182932)
+        box(27, 27, 7, 2, 1, 0xffbd35, 0xf97b21)
+        box(17, 33, 16, 2, 1, 0x234c49, 0x124137)
+        box(20, 34, 10, 4, 1, 0x28796c, 0x13453f)
+        box(17, 21, 16, 3, 1, 0xff5943, 0xca1534)
+        box(9, 38, 33, 4, 2, 0xffffff, 0xbbe4f8)
+        box(22, 41, 8, 5, 2, 0xffeb83, 0xff790e)
+        box(43, 25, 3, 13, 1, 0x435565, 0x252c40)
+        for x: CGFloat in [43,46,49] { box(x, 18, 1.5, 5, 0.6, 0x603139, 0x321932) }
+        dot(54, 21, 2.5, 0xffeeaf)
+        Art.glow(ctx, CGPoint(x: 54, y: 21), 9, hex(0xffda78))
+        Art.solid(ctx, Art.star(CGPoint(x: 10, y: 21), 3.8), hex(0xffecae))
         // blade arm
         ctx.setStrokeColor(hex(0x4a515c)); ctx.setLineWidth(3); ctx.setLineCap(.round)
         ctx.move(to: CGPoint(x: 50, y: 15)); ctx.addLine(to: CGPoint(x: 62, y: 12)); ctx.strokePath()

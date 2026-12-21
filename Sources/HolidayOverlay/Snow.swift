@@ -80,7 +80,10 @@ final class SnowLayer: SKNode {
     }
 
     /// `cursor` and `cursorVelocity` are in scene coordinates; cursor is nil when off this screen.
+    private(set) var stirred = false
+
     func update(dt: CGFloat, cursor: CGPoint?, cursorVelocity: CGVector) {
+        stirred = false
         time += dt
         // grow gradually toward the target count, retire extras as they leave the screen
         let target = targetCount
@@ -108,6 +111,7 @@ final class SnowLayer: SKNode {
                     let d = max(6, hypot(dx, dy))
                     if d < radius {
                         let falloff = (1 - d / radius) * (1 - d / radius)
+                        if speed > 80 && falloff > 0.1 { stirred = true }
                         let strength = falloff * (220 + min(speed, 2500) * 0.9) * (0.4 + f.depth * 0.6)
                         // push outward plus a swirl along the cursor's motion
                         f.vx += (dx / d * strength + cursorVelocity.dx * falloff * 0.5 - dy / d * strength * 0.6) * dt
@@ -120,7 +124,7 @@ final class SnowLayer: SKNode {
             p.x += (windSpeed * depthScale + sin(time * f.swayFreq + f.phase) * f.swayAmp + f.vx) * dt
             p.y += (-f.fall + f.vy) * dt
             f.node.position = p
-            f.node.zRotation += f.spin * dt
+            if f.spin != 0 { f.node.zRotation += f.spin * dt }
             if f.flip != 0 { f.node.xScale = 0.25 + 0.75 * abs(sin(time * f.flip + f.phase)) }
 
             let margin: CGFloat = 60

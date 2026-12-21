@@ -66,11 +66,11 @@ final class LightsPanel: NSPanel {
         root.sublayers?.forEach { $0.removeFromSuperlayer() }
         root.frame = CGRect(x: 0, y: 0, width: width, height: LightsPanel.height)
 
-        let swagCount = max(2, Int((width / 230).rounded()))
+        let swagCount = max(2, Int((width / 268).rounded()))
         let swag = width / CGFloat(swagCount)
         let anchorY = LightsPanel.height - 4     // wire hangs from just under the menu bar
-        let sag: CGFloat = 26
-        let perSwag = 6
+        let sag: CGFloat = 18
+        let perSwag = 7
 
         struct Spot { let pos: CGPoint; let angle: CGFloat; let color: CGColor }
         var spots: [Spot] = []
@@ -83,9 +83,9 @@ final class LightsPanel: NSPanel {
                 let t = (CGFloat(k) + 0.5) / CGFloat(perSwag), u = 1 - t
                 let pos = CGPoint(x: u * u * p0.x + 2 * u * t * c.x + t * t * p1.x, y: u * u * p0.y + 2 * u * t * c.y + t * t * p1.y)
                 let tan = CGVector(dx: 2 * u * (c.x - p0.x) + 2 * t * (p1.x - c.x), dy: 2 * u * (c.y - p0.y) + 2 * t * (p1.y - c.y))
-                let ci = colors.count > 3 ? cursor % colors.count : Int.random(in: 0..<colors.count)
+                let ci = cursor % colors.count
                 cursor += 1
-                spots.append(Spot(pos: pos, angle: atan2(tan.dy, tan.dx) * 0.6 + .random(in: -0.22...0.22), color: colors[ci]))
+                spots.append(Spot(pos: pos, angle: atan2(tan.dy, tan.dx) * 0.38, color: colors[ci]))
             }
         }
 
@@ -94,14 +94,34 @@ final class LightsPanel: NSPanel {
         base.frame = root.bounds
         base.contentsScale = Tex.scale
         base.contents = Tex.image(width, LightsPanel.height) { ctx in
-            for (extra, color, lw) in [(CGFloat(3.5), Tex.rgb(0.12, 0.28, 0.14, 0.5), CGFloat(1.0)),
-                                       (CGFloat(0), Tex.rgb(0.08, 0.2, 0.1, 0.75), CGFloat(1.4))] {
+            for (extra, color, lw) in [(CGFloat(0), Tex.hex(0x162636, 0.85), CGFloat(1.8)),
+                                       (CGFloat(-0.45), Tex.hex(0xffdf9f, 0.83), CGFloat(0.72))] {
                 ctx.move(to: CGPoint(x: -4, y: anchorY))
                 for i in 0..<swagCount {
                     let x0 = CGFloat(i) * swag
                     ctx.addQuadCurve(to: CGPoint(x: x0 + swag, y: anchorY), control: CGPoint(x: x0 + swag / 2, y: anchorY - 2 * (sag + extra)))
                 }
                 ctx.setStrokeColor(color); ctx.setLineWidth(lw); ctx.strokePath()
+            }
+            // Star pendants and small gold beads live on the static wire layer.
+            for i in 0..<swagCount {
+                let x = CGFloat(i) * swag
+                if i > 0 {
+                    ctx.setFillColor(Tex.hex(0xf1bb67))
+                    ctx.fill(CGRect(x: x - 0.5, y: anchorY - 19, width: 1, height: 19))
+                    let center = CGPoint(x: x, y: anchorY - 23)
+                    Art.glow(ctx, center, 22, Tex.hex(0xffbd52), 0.55)
+                    let star = Art.star(center, 8, inner: 0.52)
+                    Art.vfill(ctx, star, Tex.hex(0xfff8d8), Tex.hex(0xffb343))
+                    Art.stroke(ctx, star, Tex.hex(0xffefbc), 0.7)
+                }
+                for k in 1..<perSwag {
+                    let t = CGFloat(k) / CGFloat(perSwag)
+                    let bead = CGPoint(x: x + t * swag, y: anchorY - 4 * sag * t * (1 - t))
+                    Art.glow(ctx, bead, 6, Tex.hex(0xffcd76))
+                    ctx.setFillColor(Tex.hex(0xfff2c6))
+                    ctx.fillEllipse(in: CGRect(x: bead.x - 1.25, y: bead.y - 1.25, width: 2.5, height: 2.5))
+                }
             }
             for s in spots {
                 ctx.saveGState()
@@ -130,32 +150,19 @@ final class LightsPanel: NSPanel {
         CATransaction.commit()
     }
 
-    /// A long, irregular brightness loop with a couple of quick dips, so bulbs never sync up.
+    func renderPreview(in context: CGContext) {
+        root.render(in: context)
+    }
+
+    // Gentle breathing without abrupt dark frames.
     private static func twinkle() -> CAKeyframeAnimation {
         let a = CAKeyframeAnimation(keyPath: "opacity")
-        let duration = Double.random(in: 9...16)
-        var values: [Double] = []
-        var times: [Double] = []
-        var t = 0.0
-        while t < 1 {
-            times.append(t); values.append(.random(in: 0.62...1))
-            if Double.random(in: 0...1) < 0.18 {           // a quick flicker
-                let d = 0.35 / duration
-                times.append(min(1, t + d * 0.4)); values.append(.random(in: 0.1...0.3))
-                t += d
-            } else {
-                t += .random(in: 0.6...1.6) / duration
-            }
-        }
-        values[values.count - 1] = values[0]
-        times.append(1); values.append(values[0])
-        a.values = values
-        a.keyTimes = times.map { NSNumber(value: min(1, $0)) }
+        a.values = [0.65, 1, 0.82, 0.96, 0.65]
+        a.keyTimes = [0, 0.32, 0.54, 0.72, 1]
         a.calculationMode = .cubic
-        a.duration = duration
+        a.duration = .random(in: 4...8)
+        a.timeOffset = .random(in: 0...a.duration)
         a.repeatCount = .infinity
-        a.isRemovedOnCompletion = false
-        a.timeOffset = .random(in: 0...duration)      // start each bulb at a different point
         return a
     }
 

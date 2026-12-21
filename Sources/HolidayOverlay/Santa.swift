@@ -93,9 +93,7 @@ final class SleighNode: SKNode, Flyer {
     let trail = Effects.sparkleTrail()
     let glitter = Effects.glitterTrail()
     private var time: CGFloat = 0
-    private var frameTimer: CGFloat = 0
-
-    static let localBounds = CGRect(x: -64, y: -36, width: 400, height: 84)
+    static let localBounds = CGRect(x: -64, y: -43, width: 367, height: 94)
     var localBounds: CGRect { SleighNode.localBounds }
     var dropPoint: CGPoint { CGPoint(x: -20, y: -10) }
 
@@ -109,13 +107,12 @@ final class SleighNode: SKNode, Flyer {
         reins.zPosition = 14
         addChild(reins)
 
-        // two pairs plus a lead reindeer with a glowing nose
-        let spots: [(CGFloat, CGFloat, Bool)] = [(104, -4, true), (116, 2, false), (176, -2, true), (188, 4, false), (258, 2, false)]
+        // Stagger the team so every silhouette reads even on a small screen.
+        let spots: [(CGFloat, CGFloat)] = [(100, -4), (180, 5), (260, 16)]
         for (i, s) in spots.enumerated() {
             let d = SKSpriteNode(texture: Tex.reindeerFrames[i % 2], size: CGSize(width: Tex.reindeerSize.width * 0.92, height: Tex.reindeerSize.height * 0.92))
             d.position = CGPoint(x: s.0, y: s.1)
-            d.zPosition = s.2 ? 12 : 16
-            if s.2 { d.color = .black; d.colorBlendFactor = 0.25 }   // far-side deer are a touch darker
+            d.zPosition = 16
             addChild(d)
             deer.append((d, d.position, CGFloat(i) * 0.9))
         }
@@ -134,28 +131,29 @@ final class SleighNode: SKNode, Flyer {
 
     func update(dt: CGFloat) {
         time += dt
-        frameTimer += dt
-        let swap = frameTimer > 0.14
-        if swap { frameTimer = 0 }
-        for (i, d) in deer.enumerated() {
-            let bob = sin(time * 9 + d.phase) * 2.6
-            d.node.position = CGPoint(x: d.base.x, y: d.base.y + bob)
-            d.node.zRotation = sin(time * 9 + d.phase + 0.8) * 0.05
-            if swap { d.node.texture = Tex.reindeerFrames[(Int(time / 0.14) + i) % 2] }
+        sleigh.zRotation = sin(time * 3) * 0.035
+        for d in deer {
+            let phase = time * 10.5 + d.phase
+            d.node.position.y = d.base.y + sin(phase) * 3.6
+            d.node.zRotation = cos(phase) * 0.09
+            let frames = Tex.reindeerFrames
+            let index = Int(phase * CGFloat(frames.count) / (2 * .pi)) % frames.count
+            if d.node.texture !== frames[index] { d.node.texture = frames[index] }
         }
         // lead deer's nose sits at the tip of its snout
         if let lead = deer.last {
-            let nose = CGPoint(x: lead.node.position.x + 29, y: lead.node.position.y + 13)
+            let nose = lead.node.convert(CGPoint(x: 27.2, y: 10.4), to: self)
             noseGlow.position = nose; noseDot.position = nose
             noseGlow.alpha = 0.7 + 0.3 * sin(time * 5)
         }
         // reins from Santa's hands to each deer's harness
         let path = CGMutablePath()
-        let hand = CGPoint(x: 18, y: 4)
+        var hand = sleigh.convert(CGPoint(x: 22, y: 2), to: self)
         for d in deer {
-            let harness = CGPoint(x: d.node.position.x + 8, y: d.node.position.y + 3)
+            let harness = d.node.convert(CGPoint(x: 11, y: 0), to: self)
             path.move(to: hand)
-            path.addQuadCurve(to: harness, control: CGPoint(x: (hand.x + harness.x) / 2, y: min(hand.y, harness.y) - 6))
+            path.addQuadCurve(to: harness, control: CGPoint(x: (hand.x + harness.x) / 2, y: min(hand.y, harness.y) - 10))
+            hand = harness
         }
         reins.path = path
     }
@@ -204,14 +202,15 @@ final class SantaController {
     func launch(ltr: Bool = .random()) {
         guard let layer = layer, sleigh == nil, size.width > 0 else { return }
         let s: Flyer = theme.flyer.map { FlyerNode(art: $0) } ?? SleighNode()
-        s.setScale(0.9)
-        s.xScale = ltr ? 0.9 : -0.9
+        let scale: CGFloat = min(1.18, max(0.85, size.width / 1350))
+        s.setScale(scale)
+        s.xScale = ltr ? scale : -scale
         s.zPosition = 300
         s.trail.targetNode = layer
         s.glitter.targetNode = layer
         layer.addChild(s)
         sleigh = s
-        let span = s.localBounds.width
+        let span = s.localBounds.width * scale
         from = CGPoint(x: ltr ? -span : size.width + span, y: size.height * .random(in: 0.48...0.7))
         to = CGPoint(x: ltr ? size.width + span : -span, y: size.height * .random(in: 0.52...0.74))
         arc = .random(in: 60...150)

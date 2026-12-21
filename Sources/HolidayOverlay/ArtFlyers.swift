@@ -362,7 +362,7 @@ extension Art {
 
     static func vehicle(_ key: String, tool: VehicleTool, body: UInt32, accent: UInt32, hat: UInt32, witchHat: Bool = false,
                         spray: UInt32 = 0xffffff, sprayRange: CGFloat = 0, beacon: UInt32? = 0xff9e1a) -> VehicleArt {
-        let size = Tex.plowSize
+        let size = CGSize(width: Tex.plowSize.width, height: 56)
         let t = tex("vehicle-\(key)", size.width, size.height) { ctx in
             let bc = c(body)
             // roll bar with beacon base
@@ -384,6 +384,10 @@ extension Art {
             ball(ctx, torso, c(0x2f8a4a), shine: 0.3)
             ball(ctx, CGPath(ellipseIn: CGRect(x: 30, y: 33, width: 12, height: 11), transform: nil), c(0xf6c9a4), shine: 0.3)
             ctx.setFillColor(black); ctx.fillEllipse(in: CGRect(x: 38, y: 38, width: 1.6, height: 1.6))
+            ctx.setFillColor(c(0xff907b))
+            ctx.fillEllipse(in: CGRect(x: 34, y: 35, width: 3, height: 2))
+            let scarf = CGPath(roundedRect: CGRect(x: 28, y: 31, width: 15, height: 4), cornerWidth: 2, cornerHeight: 2, transform: nil)
+            vfill(ctx, scarf, light(c(accent), 0.35), c(accent))
             if witchHat {
                 solid(ctx, CGPath(ellipseIn: CGRect(x: 27, y: 41, width: 18, height: 3.5), transform: nil), c(hat))
                 let h = CGMutablePath(); h.move(to: p(30, 43)); h.addLine(to: p(42, 43)); h.addQuadCurve(to: p(28, 54), control: p(38, 52)); h.closeSubpath()

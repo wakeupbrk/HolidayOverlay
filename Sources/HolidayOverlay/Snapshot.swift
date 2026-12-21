@@ -57,7 +57,8 @@ enum Snapshot {
         pass.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         pass.colorAttachments[0].storeAction = .store
 
-        let fps = 60.0
+        let fps = Double(value("--fps") ?? "").flatMap { [15, 20, 30, 60].contains($0) ? $0 : nil } ?? 60.0
+        var gpuTime = 0.0, samples = 0
         var launched = false, clickedTree = false, clickedSanta = false, plowed = false
         for frame in 0...Int(seconds * fps) {
             let t = Double(frame) / fps
@@ -73,6 +74,16 @@ enum Snapshot {
             renderer.render(withViewport: CGRect(x: 0, y: 0, width: pw, height: ph), commandBuffer: cb, renderPassDescriptor: pass)
             cb.commit()
             cb.waitUntilCompleted()
+            guard cb.status == .completed else { return 3 }
+            if frame > 5, cb.gpuEndTime > cb.gpuStartTime {
+                gpuTime += cb.gpuEndTime - cb.gpuStartTime
+                samples += 1
+            }
+        }
+
+        if samples > 0 {
+            print(String(format: "%.2f GPU ms/frame, %.1f GPU ms/s at %.0f simulated fps (%d samples)",
+                         gpuTime * 1000 / Double(samples), gpuTime * 1000 * fps / Double(samples), fps, samples))
         }
 
         // read back (BGRA, premultiplied)
@@ -91,6 +102,13 @@ enum Snapshot {
         drawMockDesktop(ctx, screen: screen, dock: dock)
         ctx.scaleBy(x: 1 / scale, y: 1 / scale)
         ctx.draw(overlay, in: CGRect(x: 0, y: 0, width: pw, height: ph))
+        if settings.lights {
+            let strand = LightsPanel()
+            strand.layout(on: screen, style: settings.lightStyle, theme: themeID.theme)
+            ctx.scaleBy(x: scale, y: scale)
+            ctx.translateBy(x: 0, y: strand.frame.minY - screen.frame.minY)
+            strand.renderPreview(in: ctx)
+        }
         var image = ctx.makeImage()!
         if let c = value("--crop")?.split(separator: ",").compactMap({ Double($0) }), c.count == 4 {
             // crop given in points with a top-left origin
@@ -107,9 +125,11 @@ enum Snapshot {
     private static func drawMockDesktop(_ ctx: CGContext, screen: NSScreen, dock: DockInfo?) {
         let f = CGRect(origin: .zero, size: screen.frame.size)
         Tex.linear(ctx, CGPoint(x: 0, y: f.height), CGPoint(x: f.width, y: 0), [Tex.hex(0x1b2a4e), Tex.hex(0x3d3f73), Tex.hex(0x7a5c8c)])
+        if !CommandLine.arguments.contains("--clean") {
         // a light window and a dark window to judge contrast
         ctx.setFillColor(Tex.rgb(0.97, 0.97, 0.98)); ctx.addPath(CGPath(roundedRect: CGRect(x: f.width * 0.52, y: f.height * 0.3, width: f.width * 0.4, height: f.height * 0.45), cornerWidth: 12, cornerHeight: 12, transform: nil)); ctx.fillPath()
         ctx.setFillColor(Tex.rgb(0.16, 0.16, 0.18)); ctx.addPath(CGPath(roundedRect: CGRect(x: f.width * 0.06, y: f.height * 0.22, width: f.width * 0.34, height: f.height * 0.4), cornerWidth: 12, cornerHeight: 12, transform: nil)); ctx.fillPath()
+        }
         // menu bar
         let mb = max(0, screen.frame.maxY - screen.visibleFrame.maxY)
         ctx.setFillColor(Tex.rgb(1, 1, 1, 0.18)); ctx.fill(CGRect(x: 0, y: f.height - mb, width: f.width, height: mb))
@@ -130,7 +150,7 @@ import SwiftUI
 /// Developer tool: `HolidayOverlay --panel-snapshot out.png` renders the control panel.
 enum PanelSnapshot {
     static func run(_ out: String) -> Int32 {
-        let host = NSHostingView(rootView: ControlPanel(settings: Settings.shared, sendSanta: {}, clearDock: { true }, quit: {}))
+        let host = NSHostingView(rootView: ControlPanel(settings: Settings.shared, sendSanta: {}, clearDock: { true }, quit: {}).background(Color(white: 0.14)))
         host.appearance = NSAppearance(named: .darkAqua)
         let size = host.fittingSize
         host.frame = CGRect(origin: .zero, size: size)

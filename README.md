@@ -20,7 +20,7 @@ Watch snow settle on your Dock or let petals drift past while you type. The deco
 
 1. [Download HolidayOverlay.tar](https://github.com/wakeupbrk/HolidayOverlay/releases/latest/download/HolidayOverlay.tar) and double-click to unpack.
 2. Drag **HolidayOverlay.app** into **Applications** and open it.
-3. Click the **snowflake** in the menu bar. Choose **Change** to pick a theme or stay on **Automatic**.
+3. Click the **snowflake** in the menu bar. Choose **Change theme** to pick a theme or stay on **Automatic**.
 
 This build is ad hoc signed and hasn't been notarized by Apple. If macOS blocks the first launch, use **System Settings → Privacy & Security → Open Anyway** only if you trust this build.
 
@@ -31,7 +31,7 @@ No permissions are required for basic effects. Exact Dock sizing is [optional](#
 - Press **⌃ ⌥ ⌘ C** to hide or restore the scene.
 - Choose **Send Santa** in Christmas mode for an instant flyby.
 - Hit **Clear Dock** to watch the snowplow go to work.
-- Turn on **Launch at login** to start each day with the current theme.
+- Turn on **Preferences → Launch at login** to start each day with the current theme.
 
 <br clear="right">
 
@@ -60,16 +60,16 @@ The app has no Dock icon. Look for the **snowflake in the menu bar**.
 |---|---|
 | Open settings | Click the snowflake |
 | Turn everything on/off | **⌃⌥⌘C** anywhere, right-click the snowflake, or the switch at the top of the panel |
-| Pick a holiday, or go back to the calendar | **Change** next to the theme name at the top of the panel |
+| Pick a holiday, or go back to the calendar | **Change theme** next to the theme name at the top of the panel |
 | Show or hide one decoration | The four tiles (their names follow the theme, e.g. Snow / Lights / Tree / Santa) |
 | Snow amount, wind, how often Santa flies | The sliders |
-| Light colors | Warm white / Cool / Multicolor |
+| Light colors | Warm white / Cool / Theme |
 | Santa (or this theme's flyer) right now | **Send Santa** (the button is renamed per theme) |
 | Clear the Dock | **Clear Dock** (sends the snowplow, or this theme's sweeper) |
-| Make the Dock snow fit exactly | **Fit snow to Dock exactly → Allow…** (optional, see Permissions) |
-| Sounds (off by default) | **Sound effects** toggle |
-| Start with your Mac | **Launch at login** toggle |
-| Quit | **Quit Holiday Overlay** in the panel (⌘Q while it's open) |
+| Make the Dock snow fit exactly | **Preferences → Fit snow to Dock exactly → Allow…** (optional, see Permissions) |
+| Sounds (off by default) | **Preferences → Sound effects** toggle |
+| Start with your Mac | **Preferences → Launch at login** toggle |
+| Quit | **Quit** in the panel (⌘Q while it's open) |
 
 Settings are saved automatically and restored on the next launch.
 
@@ -118,9 +118,9 @@ Eve and Day beat Hanukkah if they coincide). Days with no holiday get the season
 Summer or Autumn. The panel shows what comes next and when.
 
 The last four in the table are **opt-in**: they're in the picker, but Automatic only uses them if
-you tick them under **Change → Include in Automatic**.
+you tick them under **Change theme → Include in Automatic**.
 
-**Picking a theme** in **Change** pins it until you choose **Automatic** again.
+**Picking a theme** in **Change theme** pins it until you choose **Automatic** again.
 
 How the dates are worked out: Easter by the usual computus; Lunar New Year and Mid-Autumn from
 the Chinese calendar; Hanukkah from the Hebrew calendar; Ramadan and the Eids from the Umm al-Qura
@@ -131,7 +131,7 @@ built-in table for 2025–2036; outside those years they fall back to the season
 
 - **Snow on the Dock builds up** while it snows: it's full after about 7 minutes at the default snow
   amount, or about 4 at "Blizzard". When it's full, or every 10–15 minutes once there's a decent
-  layer, a little snowplow (with an elf driving) comes along the Dock. It pushes the snow off the
+  layer, a little snowplow (with a snowman driving) comes along the Dock. It pushes the snow off the
   end in a spray and leaves a light dusting behind. **Clear Dock** sends it right away.
 - **The drift follows the Dock** as it grows and shrinks with your open apps, sliding to the new
   length. The tree moves with it.
@@ -164,19 +164,25 @@ None are needed:
 
 ## Performance
 
-Measured on an Apple Silicon MacBook Pro with default settings:
+<img align="right" src="screenshots/preferences.png" width="235" alt="Motion and startup preferences">
 
-- About 5–6% CPU while running. With snow at maximum ("Blizzard") it's about 7–8%.
-- 0% when turned off.
+Choose **Preferences → Motion**. Adaptive is the default.
 
-To keep it light:
+| Mode | Calm | Action |
+|---|---:|---:|
+| Eco | 15 fps | 30 fps |
+| Adaptive | 20 fps | 60 fps |
+| Smooth | 30 fps | 60 fps |
 
-- The lights run on Core Animation, so the system animates the twinkle and the app does no
-  per-frame work for them.
-- The SpriteKit scene renders at 30 fps when things are calm, and switches to 60 fps while you
-  stir the snow with the cursor, Santa is flying, or presents are falling.
+Adaptive follows Eco targets while macOS Low Power Mode is on. These are requested frame rates. The display and system load affect actual delivery.
 
-Most of the remaining cost is the fixed overhead of driving a full-screen Metal view.
+Flights, sweeps, clicks and stirring nearby particles can raise the frame rate. The string lights twinkle independently using Core Animation. Dock polling skips work when the screen sleeps or the session locks.
+
+<br clear="right">
+
+### Measuring rendering cost
+
+Run the snapshot tool with `--fps 15`, `20`, `30` or `60` to compare a fixed scene at different simulated rates. The tool reports Metal command-buffer time after warmup. It excludes window compositing, the light strip and CPU work. Use `--clean` to hide the mock windows.
 
 ## Project layout
 

@@ -43,7 +43,8 @@ final class HolidayScene: SKScene {
     private var nextAutoSweepAt: CGFloat?
     private var lastSweepAt: CGFloat = 0
     private var snowAmount: CGFloat = 0.5
-    /// Scene time until which we render at 60 fps; otherwise 30 fps to save power.
+    var lowPower = ProcessInfo.processInfo.isLowPowerModeEnabled
+    private var motion = MotionMode.adaptive
     private var smoothUntil: CGFloat = 0
     private var currentFPS = 0
     private static let debug = ProcessInfo.processInfo.environment["HOLIDAY_DEBUG"] != nil
@@ -177,6 +178,7 @@ final class HolidayScene: SKScene {
     // MARK: Settings
 
     func apply(_ s: Settings) {
+        motion = s.motion
         showSnow = s.snow; showLights = s.lights; showTree = s.tree; showSanta = s.santa
         snow.amount = CGFloat(s.snowAmount)
         snowAmount = CGFloat(s.snowAmount)
@@ -241,7 +243,7 @@ final class HolidayScene: SKScene {
         p.xScale = ltr ? 1 : -1
         p.zPosition = 45
         let half = dockSnow.width / 2
-        let margin: CGFloat = 40
+        let margin = 40 * SnowPlowNode.scale
         plowFrom = ltr ? dockSnow.position.x - half - margin : dockSnow.position.x + half + margin
         plowTo = ltr ? dockSnow.position.x + half + margin * 1.6 : dockSnow.position.x - half - margin * 1.6
         plowDuration = abs(plowTo - plowFrom) / 125
@@ -313,7 +315,9 @@ final class HolidayScene: SKScene {
         }
         if let c = cursor, let l = lastCursor, dt > 0 {
             let v = CGVector(dx: (c.x - l.x) / dt, dy: (c.y - l.y) / dt)
-            cursorVelocity = CGVector(dx: cursorVelocity.dx * 0.6 + v.dx * 0.4, dy: cursorVelocity.dy * 0.6 + v.dy * 0.4)
+            let decay = pow(CGFloat(0.6), dt * 60)
+            cursorVelocity = CGVector(dx: cursorVelocity.dx * decay + v.dx * (1 - decay),
+                                      dy: cursorVelocity.dy * decay + v.dy * (1 - decay))
         } else {
             cursorVelocity = .zero
         }
@@ -329,15 +333,13 @@ final class HolidayScene: SKScene {
             updateDockSnow(dt: dt)
         }
         updateMouseCapture(cursor: cursor)
-        updateFrameRate(cursor: cursor)
+        updateFrameRate()
     }
 
-    /// 60 fps while something moves quickly or the cursor is stirring the snow; 30 fps otherwise.
-    /// Falling snow is slow enough that 30 fps still looks smooth, and it halves the render cost.
-    private func updateFrameRate(cursor: CGPoint?) {
-        if cursor != nil, hypot(cursorVelocity.dx, cursorVelocity.dy) > 40, showSnow { requestSmooth(for: 1.5) }
+    private func updateFrameRate() {
+        if showSnow && snow.stirred { requestSmooth(for: 0.35) }
         if santa.isFlying || santa.hasFallingPresents || plow != nil || dockReveal > 0 && dockReveal < 1 { requestSmooth(for: 0.5) }
-        let fps = time < smoothUntil ? 60 : 30
+        let fps = motion.fps(active: time < smoothUntil, lowPower: lowPower)
         if HolidayScene.debug {
             debugFrames += 1
             if time - debugStart >= 5 {
