@@ -71,6 +71,57 @@ final class DockSnowNode: SKNode {
         applyDepth()
     }
 
+    // Both rows move together so the drift keeps its thickness while it lifts.
+    private var focus: CGFloat = 0
+    private var rise: CGFloat = 0
+    private var peak: CGFloat = 0
+    private var shoulder: CGFloat = 0
+    private var previousProfile: [CGFloat] = []
+
+    func lift(at x: CGFloat) -> CGFloat {
+        guard rise > 0 else { return 0 }
+        let t = min(1, max(0, (abs(x - focus) - peak) / shoulder))
+        return rise * (1 - t * t * (3 - 2 * t))
+    }
+
+    func followDock(_ dock: DockInfo, bar: CGRect, cursor: CGPoint?, dt: CGFloat) {
+        let extra = dock.zoom - dock.tile
+        var target: CGFloat = 0
+        if extra > 0, let mouse = cursor,
+           mouse.y >= 0, mouse.y <= bar.maxY + (rise > 0 ? extra : 3),
+           mouse.x >= bar.minX - extra * 2, mouse.x <= bar.maxX + extra * 2 {
+            focus = mouse.x
+            peak = dock.zoom * 0.77
+            shoulder = max(90, dock.zoom * 2.12)
+            target = max(extra * 0.68, dock.zoom + 13 - bar.maxY)
+        }
+        guard target > 0 || rise > 0 else { return }
+        rise += (target - rise) * (1 - exp(-dt / (target > rise ? 0.033 : 0.073)))
+        if abs(target - rise) < 0.15 { rise = target }
+        guard rise > 0 else {
+            sprite.warpGeometry = nil
+            previousProfile.removeAll(keepingCapacity: true)
+            return
+        }
+        let columns = min(220, max(16, Int(width / 12)))
+        let height = (Self.maxThickness + 6) * sprite.yScale
+        // Reuse the mesh while the pointer rests. Accumulation changes scale slowly.
+        let profile = [focus, peak, shoulder, (rise * 4).rounded(), position.x, width, sprite.xScale,
+                       (height * 32).rounded()]
+        guard profile != previousProfile else { return }
+        previousProfile = profile
+        var vertices = [SIMD2<Float>]()
+        vertices.reserveCapacity(2 * (columns + 1))
+        for i in 0...columns {
+            let u = CGFloat(i) / CGFloat(columns)
+            let x = position.x + (u - 0.5) * width * sprite.xScale
+            let offset = (lift(at: x) * 4).rounded() / 4
+            vertices.append(SIMD2(Float(u), Float(offset / height)))
+        }
+        for i in 0...columns { vertices.append(vertices[i] + SIMD2(0, 1)) }
+        sprite.warpGeometry = SKWarpGeometryGrid(columns: columns, rows: 1, destinationPositions: vertices)
+    }
+
     // MARK: Sweeping
 
     /// Hide the part of the drift the plow has already cleared. `progress` 0…1 from the start end.
@@ -82,7 +133,7 @@ final class DockSnowNode: SKNode {
             crop.maskNode = m
         }
         let remaining = max(0, width * (1 - progress)) + 4
-        m.size = CGSize(width: remaining, height: 60)
+        m.size = CGSize(width: remaining, height: 200)
         m.anchorPoint = leftToRight ? CGPoint(x: 1, y: 0) : CGPoint(x: 0, y: 0)
         m.position = CGPoint(x: leftToRight ? width / 2 + 2 : -width / 2 - 2, y: -10)
     }

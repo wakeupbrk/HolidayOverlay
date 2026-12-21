@@ -274,6 +274,11 @@ final class HolidayScene: SKScene {
         // ease in at the start, constant speed after
         let e = u < 0.08 ? (u * u) / 0.16 : u - 0.04
         p.position.x = plowFrom + (plowTo - plowFrom) * min(1, e / 0.96)
+        let x = p.position.x
+        let front = dockSnow.lift(at: x + 25)
+        let back = dockSnow.lift(at: x - 25)
+        p.position.y = dockSnow.position.y + 3 + dockSnow.lift(at: x)
+        p.zRotation = atan2(front - back, 50)
         let ltr = p.direction > 0
         let start = dockSnow.position.x - dockSnow.width / 2
         let along = (p.bladeX - start) / max(1, dockSnow.width)
@@ -328,6 +333,10 @@ final class HolidayScene: SKScene {
         if isDockScreen {
             if showTree { tree.update(dt: dt) }
             updateDockReveal(dt: dt, cursor: cursor)
+            if let dock, dock.edge == .bottom {
+                let bar = dock.barRect.offsetBy(dx: -screenFrame.minX, dy: -screenFrame.minY)
+                dockSnow.followDock(dock, bar: bar, cursor: cursor, dt: dt)
+            }
             if showSanta, !santa.isFlying, time >= nextSantaAt { launchSanta() }
             santa.update(dt: dt, treeX: treeX, groundY: groundY)
             updateDockSnow(dt: dt)
@@ -363,7 +372,11 @@ final class HolidayScene: SKScene {
                 if revealTimer > 0.12 { dockRevealTarget = 1 }
             } else {
                 revealTimer = 0
-                if c.y > bar.maxY + 12 || c.x < bar.minX - 30 || c.x > bar.maxX + 30 { dockRevealTarget = 0 }
+                let growth = dock.zoom - dock.tile
+                let side = max(30, 2 * growth)
+                if c.y > bar.maxY + max(12, growth) || c.x < bar.minX - side || c.x > bar.maxX + side {
+                    dockRevealTarget = 0
+                }
             }
         } else {
             dockRevealTarget = 0

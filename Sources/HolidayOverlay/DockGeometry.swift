@@ -11,6 +11,8 @@ struct DockInfo: Equatable {
     var barRect: CGRect
     /// True when the rect came from the Accessibility API (exact), false when estimated.
     var exact: Bool
+    var tile: CGFloat
+    var zoom: CGFloat
 }
 
 /// Works out where the Dock is without needing any permission.
@@ -29,6 +31,8 @@ enum DockGeometry {
         let edge = DockEdge(rawValue: (pref("orientation") as? String) ?? "bottom") ?? .bottom
         let autohide = (pref("autohide") as? Bool) ?? false
         let tile = CGFloat((pref("tilesize") as? NSNumber)?.doubleValue ?? 48)
+        let magnifies = (pref("magnification") as? Bool) ?? false
+        let large = CGFloat((pref("largesize") as? NSNumber)?.doubleValue ?? 64)
         let screens = NSScreen.screens
         guard let primary = screens.first else { return nil }
 
@@ -44,8 +48,17 @@ enum DockGeometry {
         let screenID = dockScreen.displayID
         let thickness = autohide || inset(dockScreen) <= 2 ? tile + 20 : inset(dockScreen)
 
-        if let exact = accessibilityFrame(primaryHeight: primary.frame.height) {
-            return DockInfo(screenID: screenID, edge: edge, autohide: autohide, barRect: exact, exact: true)
+        // A crowded Dock can shrink icons below the configured size. Use the visible
+        // inset as an upper bound, without sampling individual applications.
+        let actualTile = min(tile, max(1, thickness - 20))
+        let zoom = magnifies ? max(actualTile, large) : actualTile
+        if var exact = accessibilityFrame(primaryHeight: primary.frame.height) {
+            if edge == .bottom && autohide {
+                // Accessibility can report an off-screen frame while the Dock is hidden.
+                exact.origin.y = dockScreen.frame.minY
+                exact.size.height = thickness
+            }
+            return DockInfo(screenID: screenID, edge: edge, autohide: autohide, barRect: exact, exact: true, tile: actualTile, zoom: zoom)
         }
 
         let length = estimatedLength(tile: tile)
@@ -62,7 +75,7 @@ enum DockGeometry {
             let h = min(length, f.height - 40)
             rect = CGRect(x: f.maxX - thickness, y: f.midY - h / 2, width: thickness, height: h)
         }
-        return DockInfo(screenID: screenID, edge: edge, autohide: autohide, barRect: rect, exact: false)
+        return DockInfo(screenID: screenID, edge: edge, autohide: autohide, barRect: rect, exact: false, tile: actualTile, zoom: zoom)
     }
 
     /// Estimated bar length from the Dock's tile count.

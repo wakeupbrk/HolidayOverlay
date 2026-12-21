@@ -19,6 +19,7 @@ enum Snapshot {
         let santaAt = value("--santa").flatMap(Double.init)
         let clickTreeAt = value("--click-tree").flatMap(Double.init)
         let clickSantaAt = value("--click-santa").flatMap(Double.init)
+        let leaveDockAt = value("--cursor-exit").flatMap(Double.init)
         let plowAt = value("--plow").flatMap(Double.init)
 
         let settings = Settings.shared
@@ -64,6 +65,7 @@ enum Snapshot {
         var launched = false, clickedTree = false, clickedSanta = false, plowed = false
         for frame in 0...Int(seconds * fps) {
             let t = Double(frame) / fps
+            if let exit = leaveDockAt, t >= exit { scene.cursorOverride = CGPoint(x: -999, y: -999) }
             if let p = plowAt, !plowed, t >= p { print("plow sent:", scene.sendPlow(ltr: plowLTR ? true : nil)); plowed = true }
             if let s = santaAt, !launched, t >= s { scene.launchSanta(); launched = true }
             if flyerAtTree, stopAt == nil, let f = scene.santa.sleigh, abs(f.position.x - scene.tree.position.x) < 130 { stopAt = t + 0.5 }

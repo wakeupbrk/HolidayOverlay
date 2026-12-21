@@ -141,6 +141,7 @@ built-in table for 2025–2036; outside those years they fall back to the season
   amount, or about 4 at "Blizzard". When it's full, or every 10–15 minutes once there's a decent
   layer, a little snowplow (with a snowman driving) comes along the Dock. It pushes the snow off the
   end in a spray and leaves a light dusting behind. **Clear Dock** sends it right away.
+- **Dock magnification** lifts the drift around the pointer and lowers it again when you leave. The curve uses your Dock icon sizes and works across all themes without additional permissions.
 - **The drift follows the Dock** as it grows and shrinks with your open apps, sliding to the new
   length. The tree moves with it.
 
@@ -245,4 +246,14 @@ These are useful when screen capture isn't available:
 .build/release/HolidayOverlay --calendar 2027
 # Print the frame rate every 5 seconds
 HOLIDAY_DEBUG=1 build/HolidayOverlay.app/Contents/MacOS/HolidayOverlay
+```
+
+### Dock magnification checks
+
+On macOS, run these commands from the project root to test the rise and return of the drift with simulated Dock settings.
+
+```bash
+mkdir -p build
+swiftc $(find Sources/HolidayOverlay -name '*.swift' ! -name main.swift ! -name '._*') Tests/DockProfile/main.swift -o build/check-dock
+./build/check-dock
 ```
