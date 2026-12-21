@@ -13,10 +13,13 @@ for arch in arm64 x86_64; do
     -F "$work/sdk" -framework Sparkle -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
     Sources/HolidayOverlay/*.swift -o "$work/$arch"
 done
-bash package-release.sh "$work"
+python3 -m pip install --target "$work/tools" dmgbuild==2.0.0
+PYTHONPATH="$work/tools" bash package-release.sh "$work"
 ```
 
 4. Test the copied app, then upload HolidayOverlay.dmg and HolidayOverlay.tar from the release directory to the matching GitHub release. Keep the DMG name stable for the download button.
 5. Publish the matching signed appcast.xml byte-for-byte at the repository root on main. Check the public feed and download. Never replace an existing signed release asset with different bytes.
 
 The signing account is HolidayOverlay-wakeupbrk. Forks should use their own key, account, feed, bundle identifier and download URLs. See [Sparkle’s documentation](https://sparkle-project.org/documentation/).
+
+Run `bash Artwork/render.sh` to regenerate the app icon and Retina installer background after editing Draw.swift. Use the release directory printed by the packaging script.

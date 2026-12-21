@@ -4,14 +4,16 @@ set -euo pipefail
 cd "$(dirname "$0")"
 work="${1:?Pass an absolute APFS build directory}"
 sdk="$work/sdk"
-out="$work/release"
-mkdir "$out"
+art="$PWD/Artwork"
+out=$(mktemp -d "$work/release.XXXXXX")
+echo "Output directory: $out"
 mkdir "$out/stage"
 app="$out/stage/HolidayOverlay.app"
 mkdir -p "$app/Contents/"{MacOS,Frameworks,Resources}
 lipo -create "$work/arm64" "$work/x86_64" -output "$app/Contents/MacOS/HolidayOverlay"
 ditto "$sdk/Sparkle.framework" "$app/Contents/Frameworks/Sparkle.framework"
 cp "$sdk/LICENSE" "$app/Contents/Resources/Sparkle-LICENSE.txt"
+cp "$art/HolidayOverlay.icns" "$app/Contents/Resources/"
 plist="$app/Contents/Info.plist"
 sed -n '/^<?xml/,/^<\/plist>/p' build.sh > "$plist"
 plutil -insert SUFeedURL -string https://raw.githubusercontent.com/wakeupbrk/HolidayOverlay/main/appcast.xml "$plist"
@@ -26,11 +28,10 @@ codesign -fs - "$app"
 codesign --verify --deep --strict --all-architectures "$app"
 cd "$out"
 COPYFILE_DISABLE=1 tar cf HolidayOverlay.tar -C stage HolidayOverlay.app
-ln -s /Applications stage/Applications
-hdiutil create -volname 'Holiday Overlay' -srcfolder stage -fs HFS+ -format UDZO HolidayOverlay.dmg
+python3 -m dmgbuild -s "$art/installer.py" -D app="$app" -D art="$art" "Install Holiday Overlay" HolidayOverlay.dmg
 hdiutil verify HolidayOverlay.dmg
 mkdir installed
-mount="/Volumes/Holiday Overlay"
+mount="/Volumes/Install Holiday Overlay"
 test ! -e "$mount"
 hdiutil attach -readonly -nobrowse HolidayOverlay.dmg
 test "$(readlink "$mount/Applications")" = /Applications

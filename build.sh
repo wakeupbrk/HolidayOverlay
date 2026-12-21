@@ -11,6 +11,7 @@ BIN="$(swift build -c "$CONFIG" --show-bin-path)/HolidayOverlay"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp Artwork/HolidayOverlay.icns "$APP/Contents/Resources/"
 cp "$BIN" "$APP/Contents/MacOS/HolidayOverlay"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
@@ -18,13 +19,14 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+    <key>CFBundleIconFile</key><string>HolidayOverlay.icns</string>
     <key>CFBundleName</key><string>Holiday Overlay</string>
     <key>CFBundleDisplayName</key><string>Holiday Overlay</string>
     <key>CFBundleIdentifier</key><string>com.example.HolidayOverlay</string>
     <key>CFBundleExecutable</key><string>HolidayOverlay</string>
     <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>1.3.0</string>
-    <key>CFBundleVersion</key><string>5</string>
+    <key>CFBundleShortVersionString</key><string>1.3.1</string>
+    <key>CFBundleVersion</key><string>6</string>
     <key>LSMinimumSystemVersion</key><string>13.0</string>
     <key>LSUIElement</key><true/>
     <key>NSHighResolutionCapable</key><true/>

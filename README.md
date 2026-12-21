@@ -1,6 +1,8 @@
 <div align="center">
 
-# ❄︎ Holiday Overlay
+<img src="Artwork/Icon.png" width="112" alt="Holiday Overlay snow globe">
+
+# Holiday Overlay
 
 **A little celebration on your Mac, all year round.**
 
