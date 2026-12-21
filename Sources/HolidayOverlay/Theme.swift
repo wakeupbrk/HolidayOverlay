@@ -64,7 +64,8 @@ enum ThemeID: String, CaseIterable, Identifiable {
     /// The built theme (textures are drawn the first time it's used, then cached).
     var theme: Theme {
         if let t = Theme.cache[self] { return t }
-        let t = Theme.make(self)
+        var t = Theme.make(self)
+        t.illustrate()
         Theme.cache[self] = t
         return t
     }
@@ -72,6 +73,7 @@ enum ThemeID: String, CaseIterable, Identifiable {
 
 /// How the falling particles look and move.
 struct ParticleStyle {
+    var charm: SKTexture? = nil
     var dot: SKTexture = Tex.softDot
     var dotTints: [NSColor] = []
     var dotScale: CGFloat = 1
@@ -155,10 +157,10 @@ struct DriftStyle {
     var key: String
 }
 
-enum VehicleTool { case blade, brush, blower, mower }
 
 /// The little machine that clears the Dock.
 struct VehicleArt {
+    var charm: SKTexture? = nil
     var texture: SKTexture
     var size: CGSize
     var beacon: CGPoint?

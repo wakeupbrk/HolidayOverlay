@@ -422,7 +422,7 @@ final class HolidayScene: SKScene {
             santa.pop(pr, groundY: groundY)
             onPresentPop?()
         case .tree:
-            tree.flash()
+            if theme.id == .valentines { openValentine() } else { tree.flash() }
         case nil:
             break
         }

@@ -64,7 +64,9 @@ final class FlyerNode: SKNode, Flyer {
         time += dt
         frameTimer += dt
         if art.frames.count > 1, frameTimer >= art.frameTime {
-            frameTimer = 0; frameIndex = (frameIndex + 1) % art.frames.count
+            let steps = Int(frameTimer / art.frameTime)
+            frameTimer -= CGFloat(steps) * art.frameTime
+            frameIndex = (frameIndex + steps) % art.frames.count
         }
         for (i, s) in sprites.enumerated() {
             let f = art.frames[(frameIndex + i) % art.frames.count]
@@ -206,6 +208,15 @@ final class SantaController {
         s.setScale(scale)
         s.xScale = ltr ? scale : -scale
         s.zPosition = 300
+        s.trail.particleBirthRate *= 0.62
+        s.glitter.particleBirthRate *= 0.52
+        if let charm = theme.particles.charm {
+            s.glitter.particleTexture = charm
+            s.glitter.particleColorBlendFactor = 0
+            s.glitter.particleScale = 0.105
+            s.glitter.particleScaleRange = 0.06
+            s.glitter.particleBirthRate = 14
+        }
         s.trail.targetNode = layer
         s.glitter.targetNode = layer
         layer.addChild(s)
@@ -214,7 +225,7 @@ final class SantaController {
         from = CGPoint(x: ltr ? -span : size.width + span, y: size.height * .random(in: 0.48...0.7))
         to = CGPoint(x: ltr ? size.width + span : -span, y: size.height * .random(in: 0.52...0.74))
         arc = .random(in: 60...150)
-        duration = (size.width + span * 2) / .random(in: 190...240)
+        duration = (size.width + span * 2) / (CGFloat.random(in: 190...240) * theme.id.flightSpeed)
         t = 0
         dropsLeft = Int.random(in: 2...3)
         s.position = position(at: 0)

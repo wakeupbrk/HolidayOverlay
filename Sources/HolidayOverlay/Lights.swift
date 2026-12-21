@@ -45,7 +45,7 @@ final class LightsPanel: NSPanel {
         guard key != self.key || abs(frame.width - builtWidth) > 0.5 else { return }
         self.key = key
         builtWidth = frame.width
-        build(width: frame.width, scale: screen.backingScaleFactor, colors: colors)
+        build(width: frame.width, id: theme.id, colors: colors)
     }
 
     func setVisible(_ visible: Bool, animated: Bool = true) {
@@ -60,16 +60,16 @@ final class LightsPanel: NSPanel {
         CATransaction.commit()
     }
 
-    private func build(width: CGFloat, scale: CGFloat, colors: [CGColor]) {
+    private func build(width: CGFloat, id: ThemeID, colors: [CGColor]) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         root.sublayers?.forEach { $0.removeFromSuperlayer() }
         root.frame = CGRect(x: 0, y: 0, width: width, height: LightsPanel.height)
 
-        let swagCount = max(2, Int((width / 268).rounded()))
+        let swagCount = max(2, Int((width / id.rhythm.span).rounded()))
         let swag = width / CGFloat(swagCount)
         let anchorY = LightsPanel.height - 4     // wire hangs from just under the menu bar
-        let sag: CGFloat = 18
+        let sag = id.rhythm.sag
         let perSwag = 7
 
         struct Spot { let pos: CGPoint; let angle: CGFloat; let color: CGColor }
@@ -111,9 +111,7 @@ final class LightsPanel: NSPanel {
                     ctx.fill(CGRect(x: x - 0.5, y: anchorY - 19, width: 1, height: 19))
                     let center = CGPoint(x: x, y: anchorY - 23)
                     Art.glow(ctx, center, 22, Tex.hex(0xffbd52), 0.55)
-                    let star = Art.star(center, 8, inner: 0.52)
-                    Art.vfill(ctx, star, Tex.hex(0xfff8d8), Tex.hex(0xffb343))
-                    Art.stroke(ctx, star, Tex.hex(0xffefbc), 0.7)
+                    Studio(ctx,id).charm(center.x,center.y,12)
                 }
                 for k in 1..<perSwag {
                     let t = CGFloat(k) / CGFloat(perSwag)
@@ -123,7 +121,15 @@ final class LightsPanel: NSPanel {
                     ctx.fillEllipse(in: CGRect(x: bead.x - 1.25, y: bead.y - 1.25, width: 2.5, height: 2.5))
                 }
             }
-            for s in spots {
+            for (index,s) in spots.enumerated() {
+                if index % perSwag == 3 {
+                    let y = s.pos.y - 17
+                    ctx.setFillColor(Tex.hex(0xffdf98))
+                    ctx.fill(CGRect(x:s.pos.x-0.5,y:y,width:1,height:17))
+                    Art.glow(ctx,CGPoint(x:s.pos.x,y:y),22,s.color)
+                    Studio(ctx,id).charm(s.pos.x,y,13)
+                    continue
+                }
                 ctx.saveGState()
                 ctx.translateBy(x: s.pos.x, y: s.pos.y)
                 ctx.rotate(by: s.angle)
@@ -136,7 +142,8 @@ final class LightsPanel: NSPanel {
         root.addSublayer(base)
 
         // Lit bulbs, each twinkling on its own randomized loop.
-        for s in spots {
+        for (index,s) in spots.enumerated() {
+            if index % perSwag == 3 { continue }
             let lit = CALayer()
             lit.contents = Tex.litBulb(s.color)
             lit.contentsScale = Tex.scale

@@ -16,6 +16,7 @@ final class SnowLayer: SKNode {
         var flip: CGFloat = 0
     }
 
+    private var retiringCount = 0
     private var flakes: [Flake] = []
     private var size: CGSize = .zero
     private var time: CGFloat = 0
@@ -44,7 +45,8 @@ final class SnowLayer: SKNode {
         let st = style
         let depth = CGFloat.random(in: 0...1)
         let detailed = !st.detailed.isEmpty && depth > 0.55 && Int.random(in: 0..<100) < st.detailedChance
-        let node = SKSpriteNode(texture: detailed ? st.detailed.randomElement()! : st.dot)
+        let charm = detailed && Int.random(in: 0..<3) == 0 ? st.charm : nil
+        let node = SKSpriteNode(texture: charm ?? (detailed ? st.detailed.randomElement()! : st.dot))
         let px: CGFloat
         if detailed {
             px = (9 + depth * 13 + .random(in: 0...4)) * st.detailedScale
@@ -54,7 +56,7 @@ final class SnowLayer: SKNode {
         let aspect = (node.texture?.size()).map { $0.height / max(1, $0.width) } ?? 1
         node.size = CGSize(width: px, height: px * aspect)
         let tints = detailed ? st.detailedTints : st.dotTints
-        if let tint = tints.randomElement() { node.color = tint; node.colorBlendFactor = 1 }
+        if charm == nil, let tint = tints.randomElement() { node.color = tint; node.colorBlendFactor = 1 }
         node.alpha = detailed ? 0.55 + depth * 0.4 : 0.28 + depth * 0.62
         if st.dotScale > 1.3 || detailed && st.detailed.first !== Tex.flake { node.alpha = min(1, node.alpha + 0.25) }
         node.zPosition = detailed ? 1 : 0   // shared z values keep all flakes in 1–2 draw calls
@@ -87,14 +89,14 @@ final class SnowLayer: SKNode {
         time += dt
         // grow gradually toward the target count, retire extras as they leave the screen
         let target = targetCount
-        var active = flakes.reduce(0) { $0 + ($1.retiring ? 0 : 1) }
+        var active = flakes.count - retiringCount
         if active < target {
             let add = min(target - active, max(1, Int(CGFloat(target) * dt * 0.6)))
             for _ in 0..<add { flakes.append(makeFlake(anywhere: false)) }
             active += add
         } else if active > target {
             var excess = active - target
-            for i in flakes.indices where excess > 0 && !flakes[i].retiring { flakes[i].retiring = true; excess -= 1 }
+            for i in flakes.indices where excess > 0 && !flakes[i].retiring { flakes[i].retiring = true; retiringCount += 1; excess -= 1 }
         }
 
         let windSpeed = wind * 70
@@ -135,6 +137,7 @@ final class SnowLayer: SKNode {
                     f.node.removeFromParent()
                     flakes.swapAt(i, flakes.count - 1)
                     flakes.removeLast()
+                    retiringCount -= 1
                     continue
                 }
                 // recycle at the top (or the bottom, for things that rise)
@@ -152,5 +155,6 @@ final class SnowLayer: SKNode {
     func removeAllFlakes() {
         flakes.forEach { $0.node.removeFromParent() }
         flakes.removeAll()
+        retiringCount = 0
     }
 }

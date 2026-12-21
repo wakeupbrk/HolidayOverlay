@@ -106,7 +106,7 @@ final class DockSnowNode: SKNode {
 /// A little snowplow that drives along the top of the Dock pushing the snow off.
 /// Faces right; flip `xScale` to drive left. Origin = bottom center of its tracks.
 final class SnowPlowNode: SKNode {
-    static let scale: CGFloat = 1.32
+    static let scale: CGFloat = 1.18
     private let art: VehicleArt
     private let body: SKSpriteNode
     private let beacon = SKSpriteNode(texture: Tex.glow, size: CGSize(width: 30, height: 30))
@@ -143,6 +143,11 @@ final class SnowPlowNode: SKNode {
         }
         if let bp = art.spinBrush {
             let br = SKSpriteNode(texture: Art.brushTexture, size: CGSize(width: 22 * s, height: 22 * s))
+            if let charm = art.charm {
+                let hub = SKSpriteNode(texture: charm, size: CGSize(width: 18*s, height: 18*s))
+                hub.zPosition = 1
+                br.addChild(hub)
+            }
             br.position = localPoint(bp); br.zPosition = 2.5
             br.run(.repeatForever(.rotate(byAngle: -.pi * 2, duration: 0.35)))
             addChild(br); brush = br

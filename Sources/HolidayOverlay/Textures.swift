@@ -506,6 +506,14 @@ enum Tex {
             Art.vfill(ctx, star, hex(0xfff8c7), gold)
         }
 
+        // Brass bow, holly and two bells on the prow.
+        let wreath = Studio(ctx,.christmas)
+        wreath.oval(96,36,13,7,0x0c754c)
+        wreath.oval(103,42,8,11,0x168357)
+        wreath.oval(98,40,6,6,0xff4455)
+        wreath.line(0xffdb86,1.4,99,35,99,24,105,19)
+        wreath.oval(105,19,7,7,0xffb839)
+        wreath.oval(104,20,2,2,0xfff5cf)
         // --- runner
         ctx.setStrokeColor(hex(0xb8892a)); ctx.setLineWidth(1.6)
         for x: CGFloat in [22, 74] { ctx.move(to: CGPoint(x: x, y: 16)); ctx.addLine(to: CGPoint(x: x - 2, y: 6)) }
@@ -598,64 +606,6 @@ enum Tex {
         }
     }
 
-
-    // MARK: - Snowplow
-
-    static let plowSize = CGSize(width: 78, height: 46)
-    /// Where the beacon sits and where snow leaves the blade, in plow texture points.
-    static let plowBeacon = CGPoint(x: 26, y: 43)
-    static let plowBladeTip = CGPoint(x: 72, y: 10)
-    static let plowExhaust = CGPoint(x: 44, y: 38)
-
-    /// A cheerful little snowplow with a snowman at the wheel. Faces right; the blade is at the front.
-    static let snowplow: SKTexture = make(plowSize.width, plowSize.height) { ctx in
-        let steel = hex(0x9aa6b4)
-        func box(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ r: CGFloat, _ top: UInt32, _ bottom: UInt32) {
-            let path = CGPath(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerWidth: r, cornerHeight: r, transform: nil)
-            Art.vfill(ctx, path, hex(top), hex(bottom))
-        }
-        func dot(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ color: UInt32) {
-            ctx.setFillColor(hex(color))
-            ctx.fillEllipse(in: CGRect(x: x-r, y: y-r, width: r*2, height: r*2))
-        }
-        // Snowcat with a panoramic cab, snowman pilot and striped bumper.
-        box(4, 0, 52, 15, 7.5, 0x344451, 0x111624)
-        for x: CGFloat in [12,24,36,48] {
-            dot(x, 7, 5, 0x8097a6); dot(x, 7, 3.5, 0x253347); dot(x, 7, 1.4, 0xffc767)
-        }
-        box(5, 13, 51, 13, 4, 0xff6548, 0xac142f)
-        box(7, 14, 47, 3, 1, 0xffe499, 0xffb143)
-        box(10, 19, 31, 22, 6, 0x19374c, 0x152034)
-        box(13, 22, 25, 17, 4, 0x9be8fa, 0x26728f)
-        dot(25, 29, 7.4, 0xfff9e9)
-        dot(24, 30, 1, 0x182932); dot(29, 30, 1, 0x182932)
-        box(27, 27, 7, 2, 1, 0xffbd35, 0xf97b21)
-        box(17, 33, 16, 2, 1, 0x234c49, 0x124137)
-        box(20, 34, 10, 4, 1, 0x28796c, 0x13453f)
-        box(17, 21, 16, 3, 1, 0xff5943, 0xca1534)
-        box(9, 38, 33, 4, 2, 0xffffff, 0xbbe4f8)
-        box(22, 41, 8, 5, 2, 0xffeb83, 0xff790e)
-        box(43, 25, 3, 13, 1, 0x435565, 0x252c40)
-        for x: CGFloat in [43,46,49] { box(x, 18, 1.5, 5, 0.6, 0x603139, 0x321932) }
-        dot(54, 21, 2.5, 0xffeeaf)
-        Art.glow(ctx, CGPoint(x: 54, y: 21), 9, hex(0xffda78))
-        Art.solid(ctx, Art.star(CGPoint(x: 10, y: 21), 3.8), hex(0xffecae))
-        // blade arm
-        ctx.setStrokeColor(hex(0x4a515c)); ctx.setLineWidth(3); ctx.setLineCap(.round)
-        ctx.move(to: CGPoint(x: 50, y: 15)); ctx.addLine(to: CGPoint(x: 62, y: 12)); ctx.strokePath()
-        // curved blade
-        let blade = CGMutablePath()
-        blade.move(to: CGPoint(x: 60, y: 0.5)); blade.addLine(to: CGPoint(x: 76, y: 0.5))
-        blade.addQuadCurve(to: CGPoint(x: 74, y: 24), control: CGPoint(x: 70, y: 10))
-        blade.addLine(to: CGPoint(x: 66, y: 24))
-        blade.addQuadCurve(to: CGPoint(x: 60, y: 0.5), control: CGPoint(x: 62, y: 10))
-        blade.closeSubpath()
-        ctx.saveGState(); ctx.setShadow(offset: CGSize(width: 0, height: -1), blur: 2, color: rgb(0, 0, 0, 0.4))
-        ctx.setFillColor(steel); ctx.addPath(blade); ctx.fillPath(); ctx.restoreGState()
-        fill(ctx, blade) { ctx in linear(ctx, CGPoint(x: 60, y: 0), CGPoint(x: 76, y: 0), [hex(0x6b7684), hex(0xdfe6ee), hex(0x8e9aa8)], [0, 0.55, 1]) }
-        ctx.setFillColor(hex(0xe8384a)); ctx.fill(CGRect(x: 65.5, y: 22, width: 9, height: 2.2))   // red top edge
-        ctx.setFillColor(rgb(1, 1, 1)); ctx.fillEllipse(in: CGRect(x: 66, y: 22.5, width: 8, height: 3)) // snow on blade
-    }
 
     // MARK: - Snow drift
 

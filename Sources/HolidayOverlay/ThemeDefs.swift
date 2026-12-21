@@ -40,7 +40,7 @@ extension Theme {
         case .christmas:
             return Theme(id: id, lights: cg([0xff3b3b, 0x2fd06a, 0x3d8bff, 0xb06bff, 0xffc531]),
                          centerpiece: Art.christmasTree(), flyer: nil, items: (0..<6).map { Tex.gift($0) },
-                         drift: snowDrift, vehicle: Art.snowplow(), bells: true)
+                         drift: snowDrift, vehicle: id.sweeper(0xea2847), bells: true)
 
         case .winter:
             var t = Theme(id: id, centerpieceName: "Snowman", flyerName: "Owl", greeting: "Hoo hoo!",
@@ -48,7 +48,7 @@ extension Theme {
                           centerpiece: Art.snowman(),
                           flyer: Art.birdFlyer("owl", .init(body: 0xf2f2ee, wing: 0xe0ddd2, belly: 0xffffff, beak: 0x3b3b3b, owl: true), scale: 1.05),
                           items: [Art.mitten(0xd32f3a), Art.mitten(0x2f6fd0), Art.gift(0x2f6fd0, 0xeef2f8)],
-                          drift: snowDrift, vehicle: Art.snowplow(), bells: true)
+                          drift: snowDrift, vehicle: id.sweeper(0x379edb), bells: true)
             t.flyer?.trailColors = ns([0xffffff, 0xcfe6ff, 0x9fc8f0])
             return t
 
@@ -61,7 +61,7 @@ extension Theme {
                          centerpiece: Art.newYearClock(), flyer: Art.rocket(),
                          items: [Art.partyPopper, Art.gift(0x2f5fd0, 0xe8e8f0), Art.gift(0xf6c945, 0x2d2a40)],
                          drift: confettiDrift,
-                         vehicle: Art.vehicle("ny", tool: .brush, body: 0x3d6fd8, accent: 0xf6c945, hat: 0xd32f3a, spray: 0xffffff, sprayRange: 1),
+                         vehicle: id.sweeper(0x3d6fd8, spray: 0xffffff, variation: 1),
                          landPuff: Art.ns(0xffe08a))
 
         case .lunarNewYear:
@@ -73,7 +73,7 @@ extension Theme {
                          accent: Art.ns(0xd21f2b), particles: p, lights: cg([0xff3b30, 0xffc531, 0xff6a3d]),
                          centerpiece: Art.plumTree(), flyer: Art.dragon(), items: [Art.redEnvelope, Art.mandarin],
                          drift: petalDrift,
-                         vehicle: Art.vehicle("lny", tool: .brush, body: 0xd21f2b, accent: 0xf2c230, hat: 0xf2c230, spray: 0xf7a3c0, sprayRange: 0.2),
+                         vehicle: id.sweeper(0xd21f2b, spray: 0xf7a3c0, variation: 0.2),
                          landPuff: Art.ns(0xf7a3c0))
 
         case .valentines:
@@ -85,7 +85,7 @@ extension Theme {
                          centerpiece: Art.heartTopiary(), flyer: Art.balloonFlyer("heart", .heart(0xe0284f)),
                          items: [Art.loveLetter, Art.gift(0xe0284f, 0xf7d27a), Art.gift(0xf7b3c8, 0xffffff)],
                          drift: roseDrift,
-                         vehicle: Art.vehicle("val", tool: .brush, body: 0xf06d8e, accent: 0xffffff, hat: 0xd81b45, spray: 0xf06d8e, sprayRange: 0.15),
+                         vehicle: id.sweeper(0xf06d8e, spray: 0xf06d8e, variation: 0.15),
                          landPuff: Art.ns(0xffb3c6))
 
         case .stPatricks:
@@ -96,7 +96,7 @@ extension Theme {
                          centerpiece: Art.potOfGold(),
                          flyer: Art.balloonFlyer("rainbow", .stripes([0xe53935, 0xfb8c00, 0xfdd835, 0x43a047, 0x1e88e5, 0x8e24aa])),
                          items: [Art.coinItem], drift: cloverDrift,
-                         vehicle: Art.vehicle("stp", tool: .mower, body: 0x2fa84f, accent: 0xf2c230, hat: 0x1b7a3a, spray: 0x6cc24a, sprayRange: 0.2),
+                         vehicle: id.sweeper(0x2fa84f, spray: 0x6cc24a, variation: 0.2),
                          landPuff: Art.ns(0x9be36b))
 
         case .holi:
@@ -107,7 +107,7 @@ extension Theme {
                          accent: Art.ns(0xa64dff), particles: p, lights: cg(Art.holiColors),
                          centerpiece: Art.holiBowls(), flyer: Art.balloonFlyer("holi", .stripes([0xff3d8b, 0xffd23f, 0x3ecf6e, 0x3d7bff, 0xff7a1a, 0xa64dff, 0xff3d8b, 0xffd23f])),
                          items: Art.holiColors.prefix(4).map { Art.waterBalloon($0) }, drift: holiDrift,
-                         vehicle: Art.vehicle("holi", tool: .brush, body: 0xa64dff, accent: 0xffd23f, hat: 0xff3d8b, spray: 0xff3d8b, sprayRange: 1),
+                         vehicle: id.sweeper(0xa64dff, spray: 0xff3d8b, variation: 1),
                          landPuff: Art.ns(0xff7aa8))
 
         case .easter:
@@ -120,7 +120,7 @@ extension Theme {
                          centerpiece: Art.eggTree(),
                          flyer: Art.balloonFlyer("easter", .stripes([0xf7a8c4, 0xfff3c4, 0x9fd8f2, 0xfff3c4, 0xc8e6a0, 0xfff3c4]), passenger: true),
                          items: (0..<6).map { Art.eggItem($0) }, drift: grassDrift,
-                         vehicle: Art.vehicle("easter", tool: .mower, body: 0xf9e07f, accent: 0x9fd8f2, hat: 0xf7a8c4, spray: 0x6cc24a, sprayRange: 0.2),
+                         vehicle: id.sweeper(0xf9e07f, spray: 0x6cc24a, variation: 0.2),
                          landPuff: Art.ns(0xc8e6a0))
 
         case .spring, .nowruz:
@@ -134,7 +134,7 @@ extension Theme {
                              centerpiece: Art.sabzeh(),
                              flyer: Art.birdFlyer("dove", .init(body: 0xf7f7f4, wing: 0xeceae2, belly: 0xffffff, beak: 0xf2a03d)),
                              items: (0..<6).map { Art.eggItem($0) }, drift: grassDrift,
-                             vehicle: Art.vehicle("nowruz", tool: .mower, body: 0x2e86de, accent: 0xf2c230, hat: 0xe53945, spray: 0x6cc24a, sprayRange: 0.2),
+                             vehicle: id.sweeper(0x2e86de, spray: 0x6cc24a, variation: 0.2),
                              landPuff: Art.ns(0xc8e6a0))
             }
             return Theme(id: id, particleName: "Blossoms", centerpieceName: "Tulips", flyerName: "Bluebird", greeting: "Tweet tweet!",
@@ -142,7 +142,7 @@ extension Theme {
                          centerpiece: Art.tulips(),
                          flyer: Art.birdFlyer("bluebird", .init(body: 0x3d8bd8, wing: 0x2a6fb8, belly: 0xf2a65a, beak: 0x3b3b3b)),
                          items: [Art.seedPacket(0xe8364d), Art.seedPacket(0x9b6bd6), Art.seedPacket(0xffcc33)], drift: grassDrift,
-                         vehicle: Art.vehicle("spring", tool: .mower, body: 0xe8364d, accent: 0xffffff, hat: 0x2f8a4a, spray: 0x6cc24a, sprayRange: 0.2),
+                         vehicle: id.sweeper(0xe8364d, spray: 0x6cc24a, variation: 0.2),
                          landPuff: Art.ns(0xc8e6a0))
 
         case .summer:
@@ -152,7 +152,7 @@ extension Theme {
                          accent: Art.ns(0x1fa3b8), particles: p, lights: cg([0xffd36b, 0xff8a5c, 0x5ad1e6]),
                          centerpiece: Art.beach(), flyer: Art.kite(),
                          items: [Art.iceCream(0xf7a8c4), Art.iceCream(0xa8e6cf), Art.iceCream(0x8d5a3b)], drift: sandDrift,
-                         vehicle: Art.vehicle("summer", tool: .blade, body: 0xfdd835, accent: 0x1fa3b8, hat: 0xe53935, spray: 0xeacb8a, sprayRange: 0.08),
+                         vehicle: id.sweeper(0xfdd835, spray: 0xeacb8a, variation: 0.08),
                          landPuff: Art.ns(0xeacb8a))
 
         case .midAutumn:
@@ -162,7 +162,7 @@ extension Theme {
             return Theme(id: id, particleName: "Leaves", centerpieceName: "Moon", flyerName: "Moon rabbit", greeting: "Happy Mid-Autumn!",
                          accent: Art.ns(0xc9302c), particles: p, lights: cg([0xff5a3d, 0xffb347, 0xffd36b]),
                          centerpiece: Art.moonTable(), flyer: Art.moonRabbit(), items: [Art.mooncake], drift: leafDrift,
-                         vehicle: Art.vehicle("midautumn", tool: .blower, body: 0xc9302c, accent: 0xf2c230, hat: 0xf2c230, spray: 0xe8590c, sprayRange: 0.3),
+                         vehicle: id.sweeper(0xc9302c, spray: 0xe8590c, variation: 0.3),
                          landPuff: Art.ns(0xf8b133))
 
         case .autumn, .thanksgiving:
@@ -177,7 +177,7 @@ extension Theme {
                 return Theme(id: id, particleName: "Leaves", centerpieceName: "Cornucopia", flyerName: "Geese", greeting: "Honk honk!",
                              accent: Art.ns(0xb5651d), particles: p, lights: cg([0xffb347, 0xd9480f, 0xffd36b]),
                              centerpiece: Art.cornucopia(), flyer: f, items: [Art.miniPumpkin, Art.acorn], drift: leafDrift,
-                             vehicle: Art.vehicle("thanks", tool: .blower, body: 0x8a5a2b, accent: 0xf59f00, hat: 0x2d2a40, spray: 0xe8590c, sprayRange: 0.3),
+                             vehicle: id.sweeper(0x8a5a2b, spray: 0xe8590c, variation: 0.3),
                              landPuff: Art.ns(0xf8b133))
             }
             return Theme(id: id, particleName: "Leaves", centerpieceName: "Tree", flyerName: "Crow", greeting: "Caw caw!",
@@ -185,7 +185,7 @@ extension Theme {
                          centerpiece: Art.autumnTree(),
                          flyer: Art.birdFlyer("crow", .init(body: 0x2b2b33, wing: 0x1f1f26, belly: 0x3a3a44, beak: 0x4a4a4a)),
                          items: [Art.acorn, Art.miniPumpkin], drift: leafDrift,
-                         vehicle: Art.vehicle("autumn", tool: .blower, body: 0xe8590c, accent: 0x2d2a40, hat: 0x2f8a4a, spray: 0xe8590c, sprayRange: 0.3),
+                         vehicle: id.sweeper(0xe8590c, spray: 0xe8590c, variation: 0.3),
                          landPuff: Art.ns(0xf8b133))
 
         case .halloween:
@@ -196,8 +196,7 @@ extension Theme {
                          accent: Art.ns(0x7b2cbf), particles: p, lights: cg([0xff8a2e, 0xa64dff, 0x7cff5a]),
                          centerpiece: Art.jackOLanterns(), flyer: Art.witch(),
                          items: [Art.candy(0xff7a1a), Art.candy(0x8e44ad), Art.candy(0x35c27a)], drift: webDrift,
-                         vehicle: Art.vehicle("halloween", tool: .brush, body: 0x2a1d38, accent: 0xff7a1a, hat: 0x5b2a86, witchHat: true,
-                                              spray: 0xe8e4f0, beacon: 0xa64dff),
+                         vehicle: id.sweeper(0x2a1d38, spray: 0xe8e4f0, variation: 0),
                          landPuff: Art.ns(0xbdb3cf))
 
         case .diwali:
@@ -210,7 +209,7 @@ extension Theme {
                          accent: Art.ns(0xd9480f), particles: p, lights: cg([0xffb347, 0xffd36b, 0xff6a3d, 0xff3d8b]),
                          centerpiece: Art.diwaliLamp(), flyer: f, items: [Art.diyaItem, Art.gift(0xff8f1f, 0xf7d27a), Art.gift(0xe91e63, 0xf7d27a)],
                          drift: marigoldDrift,
-                         vehicle: Art.vehicle("diwali", tool: .brush, body: 0xff8f1f, accent: 0xe91e63, hat: 0xf2c230, spray: 0xf59a16, sprayRange: 0.15),
+                         vehicle: id.sweeper(0xff8f1f, spray: 0xf59a16, variation: 0.15),
                          landPuff: Art.ns(0xffd36b))
 
         case .hanukkah:
@@ -219,7 +218,7 @@ extension Theme {
                          accent: Art.ns(0x2f5fd0), particles: p, lights: cg([0x3d8bff, 0xffffff, 0x9cc2ff]),
                          centerpiece: Art.menorah(), flyer: Art.dreidelFlyer(), items: [Art.gelt, Art.dreidelItem, Art.gift(0x2f5fd0, 0xdfe6f2)],
                          drift: sparkleSnowDrift,
-                         vehicle: Art.vehicle("hanukkah", tool: .brush, body: 0x2f5fd0, accent: 0xdfe6f2, hat: 0x9cc2ff, spray: 0xffffff),
+                         vehicle: id.sweeper(0x2f5fd0, spray: 0xffffff, variation: 0),
                          landPuff: .white)
 
         case .ramadanEid:
@@ -229,7 +228,7 @@ extension Theme {
                          accent: Art.ns(0x1f9e89), particles: p, lights: cg([0xffd36b, 0x2ec4a6, 0xfff1c4]),
                          centerpiece: Art.lanterns(), flyer: Art.crescentLantern(),
                          items: [Art.gift(0x1f9e89, 0xf6d36b), Art.gift(0x8e44ad, 0xf6d36b), Art.gift(0xc0392b, 0xf6d36b)], drift: goldDrift,
-                         vehicle: Art.vehicle("ramadan", tool: .brush, body: 0x1f9e89, accent: 0xf6d36b, hat: 0xf6d36b, spray: 0xf2d58a, sprayRange: 0.1),
+                         vehicle: id.sweeper(0x1f9e89, spray: 0xf2d58a, variation: 0.1),
                          landPuff: Art.ns(0xf2d58a))
 
         case .diaDeMuertos:
@@ -239,7 +238,7 @@ extension Theme {
             return Theme(id: id, particleName: "Petals", centerpieceName: "Marigolds", flyerName: "Butterfly", greeting: "¡Feliz Día de Muertos!",
                          accent: Art.ns(0xd81b60), particles: p, lights: cg([0xff7a1a, 0xff3d8b, 0xa64dff, 0xffd23f, 0x2ec4a6]),
                          centerpiece: Art.marigoldAltar(), flyer: Art.butterflyFlyer(), items: [Art.marigoldItem], drift: marigoldDrift,
-                         vehicle: Art.vehicle("muertos", tool: .brush, body: 0xd81b60, accent: 0xffd23f, hat: 0x2ec4a6, spray: 0xf59a16, sprayRange: 0.15),
+                         vehicle: id.sweeper(0xd81b60, spray: 0xf59a16, variation: 0.15),
                          landPuff: Art.ns(0xffd36b))
 
         case .songkran:
@@ -248,7 +247,7 @@ extension Theme {
                          accent: Art.ns(0x2e86de), particles: p, lights: cg([0x5ad1e6, 0xffffff, 0x7fb8ff]),
                          centerpiece: Art.waterBowl(), flyer: Art.rainCloud(), items: [Art.flowerItem(0xffffff), Art.flowerItem(0xf7a8c4)],
                          drift: waterDrift,
-                         vehicle: Art.vehicle("songkran", tool: .blade, body: 0x2e86de, accent: 0xffffff, hat: 0xe53945, spray: 0x9fd8f5, sprayRange: 0.05),
+                         vehicle: id.sweeper(0x2e86de, spray: 0x9fd8f5, variation: 0.05),
                          landPuff: Art.ns(0x9fd8f5))
         }
     }

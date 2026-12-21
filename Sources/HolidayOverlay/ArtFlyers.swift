@@ -358,92 +358,6 @@ extension Art {
         return f
     }
 
-    // MARK: - Dock-clearing vehicles (same layout as the snowplow: 78×46, tool tip at 72,10)
-
-    static func vehicle(_ key: String, tool: VehicleTool, body: UInt32, accent: UInt32, hat: UInt32, witchHat: Bool = false,
-                        spray: UInt32 = 0xffffff, sprayRange: CGFloat = 0, beacon: UInt32? = 0xff9e1a) -> VehicleArt {
-        let size = CGSize(width: Tex.plowSize.width, height: 56)
-        let t = tex("vehicle-\(key)", size.width, size.height) { ctx in
-            let bc = c(body)
-            // roll bar with beacon base
-            if beacon != nil {
-                stroke(ctx, CGPath(rect: CGRect(x: 24, y: 24, width: 0.01, height: 16), transform: nil), c(0x555b66), 2)
-                cylinder(ctx, CGPath(roundedRect: CGRect(x: 21, y: 39, width: 9, height: 4), cornerWidth: 1, cornerHeight: 1, transform: nil), c(0x555b66))
-            }
-            if tool == .blower {
-                let tank = CGPath(roundedRect: CGRect(x: 6, y: 22, width: 14, height: 14), cornerWidth: 3, cornerHeight: 3, transform: nil)
-                cylinder(ctx, tank, c(accent))
-            }
-            if tool == .mower {
-                let bag = CGPath(roundedRect: CGRect(x: 2, y: 10, width: 16, height: 16), cornerWidth: 3, cornerHeight: 3, transform: nil)
-                Tex.fill(ctx, bag) { ctx in ctx.setFillColor(c(0x5b6b4a)); ctx.fill(bag.boundingBox); ctx.setStrokeColor(c(0x46533a)); ctx.setLineWidth(0.6)
-                    for k in stride(from: 2, through: 18, by: 3) as StrideThrough<CGFloat> { ctx.move(to: p(k, 10)); ctx.addLine(to: p(k, 26)) }; ctx.strokePath() }
-            }
-            // driver
-            let torso = CGPath(roundedRect: CGRect(x: 30, y: 24, width: 12, height: 11), cornerWidth: 3, cornerHeight: 3, transform: nil)
-            ball(ctx, torso, c(0x2f8a4a), shine: 0.3)
-            ball(ctx, CGPath(ellipseIn: CGRect(x: 30, y: 33, width: 12, height: 11), transform: nil), c(0xf6c9a4), shine: 0.3)
-            ctx.setFillColor(black); ctx.fillEllipse(in: CGRect(x: 38, y: 38, width: 1.6, height: 1.6))
-            ctx.setFillColor(c(0xff907b))
-            ctx.fillEllipse(in: CGRect(x: 34, y: 35, width: 3, height: 2))
-            let scarf = CGPath(roundedRect: CGRect(x: 28, y: 31, width: 15, height: 4), cornerWidth: 2, cornerHeight: 2, transform: nil)
-            vfill(ctx, scarf, light(c(accent), 0.35), c(accent))
-            if witchHat {
-                solid(ctx, CGPath(ellipseIn: CGRect(x: 27, y: 41, width: 18, height: 3.5), transform: nil), c(hat))
-                let h = CGMutablePath(); h.move(to: p(30, 43)); h.addLine(to: p(42, 43)); h.addQuadCurve(to: p(28, 54), control: p(38, 52)); h.closeSubpath()
-                solid(ctx, h, c(hat))
-            } else {
-                let h = CGMutablePath(); h.move(to: p(29, 41)); h.addLine(to: p(43, 41)); h.addQuadCurve(to: p(24, 50), control: p(38, 52)); h.closeSubpath()
-                vfill(ctx, h, light(c(hat), 0.15), c(hat))
-                ball(ctx, CGPath(ellipseIn: CGRect(x: 21.5, y: 47.5, width: 5, height: 5), transform: nil), white, shine: 0.1)
-                ctx.setFillColor(white); ctx.fill(CGRect(x: 29, y: 40, width: 14, height: 2.4))
-            }
-            if tool == .blower {
-                let tube = CGMutablePath(); tube.move(to: p(18, 30)); tube.addQuadCurve(to: p(70, 6), control: p(52, 34))
-                stroke(ctx, tube, c(0x555b66), 4)
-                stroke(ctx, tube, c(0x8a919e), 1.4)
-                let arm = CGMutablePath(); arm.move(to: p(38, 30)); arm.addLine(to: p(48, 24))
-                stroke(ctx, arm, c(0x2f8a4a), 3)
-            }
-            // chassis
-            let ch = CGPath(roundedRect: CGRect(x: 10, y: 8, width: 50, height: 17), cornerWidth: 5, cornerHeight: 5, transform: nil)
-            shadow(ctx, blur: 2) { solid(ctx, ch, bc) }
-            Tex.fill(ctx, ch) { ctx in
-                Tex.linear(ctx, p(0, 25), p(0, 8), [light(bc, 0.35), bc, dark(bc, 0.3)], [0, 0.45, 1])
-                ctx.setFillColor(c(accent)); ctx.fill(CGRect(x: 10, y: 14, width: 50, height: 4))
-            }
-            ctx.setFillColor(c(0xfff3b0)); ctx.fillEllipse(in: CGRect(x: 54, y: 17, width: 5, height: 4))
-            for x in [20.0, 50] as [CGFloat] {
-                let w = CGPath(ellipseIn: CGRect(x: x - 7.5, y: 0, width: 15, height: 15), transform: nil)
-                shadow(ctx, blur: 1.5) { solid(ctx, w, c(0x24262c)) }
-                ball(ctx, w, c(0x30333a), shine: 0.2)
-                ball(ctx, CGPath(ellipseIn: CGRect(x: x - 3.5, y: 4, width: 7, height: 7), transform: nil), c(0xb8bfca), shine: 0.5)
-            }
-            // tool
-            switch tool {
-            case .blade:
-                let bl = CGMutablePath(); bl.move(to: p(62, 2)); bl.addQuadCurve(to: p(66, 26), control: p(74, 12)); bl.addLine(to: p(70, 26)); bl.addQuadCurve(to: p(66, 2), control: p(78, 12)); bl.closeSubpath()
-                vfill(ctx, bl, c(0xdfe3ea), c(0x7d8594))
-                stroke(ctx, CGPath(rect: CGRect(x: 58, y: 14, width: 6, height: 0.01), transform: nil), c(0x555b66), 2)
-            case .brush:
-                stroke(ctx, CGPath(rect: CGRect(x: 58, y: 16, width: 8, height: 0.01), transform: nil), c(0x555b66), 2.4)
-            case .mower:
-                let deck = CGPath(roundedRect: CGRect(x: 56, y: 1, width: 20, height: 10), cornerWidth: 3, cornerHeight: 3, transform: nil)
-                cylinder(ctx, deck, c(accent))
-                stroke(ctx, CGPath(rect: CGRect(x: 58, y: 1, width: 16, height: 0.01), transform: nil), c(0x30333a), 1.4)
-            case .blower:
-                ball(ctx, CGPath(ellipseIn: CGRect(x: 66, y: 2, width: 9, height: 8), transform: nil), c(0x555b66), shine: 0.3)
-            }
-            stroke(ctx, CGPath(rect: CGRect(x: 44, y: 25, width: 0.01, height: 12), transform: nil), c(0x555b66), 2)
-        }
-        var v = VehicleArt(texture: t, size: size, beacon: beacon == nil ? nil : p(25.5, 43),
-                           toolTip: p(72, 10), exhaust: p(44, 38))
-        if let b = beacon { v.beaconColor = col(b) }
-        v.sprayColor = col(spray); v.sprayColorRange = sprayRange
-        if tool == .brush { v.spinBrush = p(68, 9) }
-        return v
-    }
-
     static let brushTexture = tex("brushDisc", 22, 22) { ctx in
         let r = CGPath(ellipseIn: CGRect(x: 1, y: 1, width: 20, height: 20), transform: nil)
         solid(ctx, r, c(0x6b4a33))
@@ -455,12 +369,6 @@ extension Art {
         ctx.strokePath()
         ball(ctx, CGPath(ellipseIn: CGRect(x: 8, y: 8, width: 6, height: 6), transform: nil), c(0x8a919e))
     }
-
-    static func snowplow() -> VehicleArt {
-        VehicleArt(texture: Tex.snowplow, size: Tex.plowSize, beacon: Tex.plowBeacon, toolTip: Tex.plowBladeTip, exhaust: Tex.plowExhaust)
-    }
-
-    // MARK: - Build-up layers
 
     static func drift(_ s: DriftStyle, width: CGFloat, height: CGFloat, seed: UInt64) -> SKTexture {
         Tex.make(width, height + 6) { ctx in

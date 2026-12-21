@@ -42,14 +42,16 @@ enum Snapshot {
         }
 
         let scale: CGFloat = 2
-        let pw = Int(screen.frame.width * scale), ph = Int(screen.frame.height * scale)
+        let preview = args.contains("--showcase")
+        let canvas = preview ? ThemePreview.size : screen.frame.size
+        let pw = Int(canvas.width * scale), ph = Int(canvas.height * scale)
         guard let device = MTLCreateSystemDefaultDevice(), let queue = device.makeCommandQueue() else { return 2 }
         let desc = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: pw, height: ph, mipmapped: false)
         desc.usage = [.renderTarget, .shaderRead]
         desc.storageMode = .shared
         let texture = device.makeTexture(descriptor: desc)!
         let renderer = SKRenderer(device: device)
-        renderer.scene = scene
+        renderer.scene = preview ? ThemePreview.scene(themeID.theme) : scene
 
         let pass = MTLRenderPassDescriptor()
         pass.colorAttachments[0].texture = texture
@@ -99,14 +101,14 @@ enum Snapshot {
         let ctx = CGContext(data: nil, width: pw, height: ph, bitsPerComponent: 8, bytesPerRow: 0, space: cs,
                             bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)!
         ctx.scaleBy(x: scale, y: scale)
-        drawMockDesktop(ctx, screen: screen, dock: dock)
+        if preview { ThemePreview.background(ctx,themeID.theme) } else { drawMockDesktop(ctx, screen: screen, dock: dock) }
         ctx.scaleBy(x: 1 / scale, y: 1 / scale)
         ctx.draw(overlay, in: CGRect(x: 0, y: 0, width: pw, height: ph))
-        if settings.lights {
+        if settings.lights || preview {
             let strand = LightsPanel()
             strand.layout(on: screen, style: settings.lightStyle, theme: themeID.theme)
             ctx.scaleBy(x: scale, y: scale)
-            ctx.translateBy(x: 0, y: strand.frame.minY - screen.frame.minY)
+            ctx.translateBy(x: 0, y: preview ? canvas.height-LightsPanel.height : strand.frame.minY - screen.frame.minY)
             strand.renderPreview(in: ctx)
         }
         var image = ctx.makeImage()!

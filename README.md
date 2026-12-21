@@ -4,7 +4,7 @@
 
 **A little celebration on your Mac, all year round.**
 
-[**Download for Mac ↓**](https://github.com/wakeupbrk/HolidayOverlay/releases/latest/download/HolidayOverlay.tar) · [20 themes](#themes) · [Controls](#controls) · [Build from source](#build-and-run)
+[**Download for Mac ↓**](https://github.com/wakeupbrk/HolidayOverlay/releases/latest/download/HolidayOverlay.tar) · [Gallery](GALLERY.md) · [Calendar](#themes) · [Controls](#controls) · [Build from source](#build-and-run)
 
 macOS 13+ · Apple silicon & Intel · Swift + SpriteKit
 
@@ -34,6 +34,14 @@ No permissions are required for basic effects. Exact Dock sizing is [optional](#
 - Turn on **Preferences → Launch at login** to start each day with the current theme.
 
 <br clear="right">
+
+## Inside the scenes
+
+| Valentine’s Day | Lunar New Year |
+| :---: | :---: |
+| [![Lovebirds carrying an envelope](screenshots/themes/valentines.png)](GALLERY.md#a-hidden-valentine) | [![Dragon and lanterns](screenshots/themes/lunarNewYear.png)](GALLERY.md) |
+
+**[Browse all 20 scenes →](GALLERY.md)** · Try clicking the sealed letter in the Valentine’s rose arch.
 
 ## A change of season
 
@@ -94,16 +102,16 @@ the little machine that clears it. Themes cross-fade when they change.
 | 🎆 New Year | Confetti | Countdown clock | Rocket | Dec 28 – Jan 4 |
 | ❄️ Winter | Snow | Snowman | Snowy owl | Filler, Dec–Feb |
 | 🧧 Lunar New Year | Plum petals | Plum tree with lanterns | Dragon | A week before to two weeks after |
-| 💝 Valentine's Day | Hearts | Rose heart topiary | Heart balloon | Feb 7–14 |
+| 💝 Valentine's Day | Petals and hearts | Rose arch and letter | Lovebirds | Feb 7–14 |
 | ☘️ St Patrick's Day | Shamrocks | Rainbow and pot of gold | Rainbow balloon | Mar 10–17 |
-| 🎨 Holi | Colour powder | Colour bowls | Rainbow balloon | 5 days before to the day after |
+| 🎨 Holi | Colour powder | Colour bowls | Pinwheel | 5 days before to the day after |
 | 🐣 Easter | Petals | Egg tree | Bunny balloon | Two weeks before to Easter Monday |
 | 🌷 Spring | Blossom | Tulips | Bluebird | Filler, Mar–May |
-| ☀️ Summer | Dandelion seeds | Beach umbrella and sandcastle | Kite | Filler, Jun–Aug |
+| ☀️ Summer | Dandelion seeds | Beach umbrella and sandcastle | Koi kite | Filler, Jun–Aug |
 | 🥮 Mid-Autumn | Leaves | Moon and mooncakes | Moon rabbit | 5 days before to 2 after |
 | 🍁 Autumn | Leaves | Autumn tree | Crow | Filler, Sep–Nov |
 | 🎃 Halloween | Embers and bats | Jack-o'-lanterns and cat | Witch | Oct 17–31 |
-| 🪔 Diwali | Sparks | Lamp and rangoli | Rocket | 6 days before to the day after |
+| 🪔 Diwali | Sparks | Lamp and rangoli | Flying diya | 6 days before to the day after |
 | 🦃 Thanksgiving | Leaves | Cornucopia | Geese | The week before to 3 days after (US) |
 | 🕎 Hanukkah | Snow | Menorah | Dreidel | The eve, then all eight nights |
 | 🎄 Christmas | Snow | Tree with gifts | Santa's sleigh | Dec 1–27 |
@@ -192,6 +200,10 @@ Sources/HolidayOverlay/
   OverlayManager.swift  one overlay per display: show/hide, sleep/lock, full-screen, Dock polling
   HolidayScene.swift    the SpriteKit scene: frame loop, cursor, click-through hit testing, clicks
   Snow.swift            parallax snow with cursor swirl
+  Studio.swift          seasonal illustrations, pendants and sweeper bodies
+  FlightArt.swift       flyer frames and theme assembly
+  Celebration.swift     motion profiles and Valentine reveal
+  ThemePreview.swift    compact gallery compositions
   Lights.swift          Core Animation string lights
   Theme.swift           ThemeID and the pieces a theme is made of
   ThemeDefs.swift       the 20 themes: names, colours, particles, flyers, drift, sweeper
@@ -225,6 +237,8 @@ These are useful when screen capture isn't available:
 #    easter, spring, summer, midAutumn, autumn, halloween, diwali, thanksgiving, hanukkah,
 #    ramadanEid, nowruz, diaDeMuertos, songkran), stopping when the flyer reaches x = 860
 .build/release/HolidayOverlay --snapshot h.png --theme halloween --seconds 30 --santa 0.2 --flyer-x 860
+# Make a compact theme preview
+.build/release/HolidayOverlay --snapshot scene.png --theme valentines --showcase --seconds 0.2
 # Render the control panel's layout
 .build/release/HolidayOverlay --panel-snapshot panel.png
 # List which theme Automatic picks on each day of a year (all opt-ins on)
