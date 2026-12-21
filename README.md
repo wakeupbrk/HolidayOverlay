@@ -46,7 +46,7 @@ Use the [Mac disk image](https://github.com/wakeupbrk/HolidayOverlay/releases/la
 
 ### Updates
 
-**Already using version 1.2.1 or earlier?** Install this version once using the button above.
+**Already using version 1.3.1 or earlier?** Install this version once using the button above.
 
 Open **❄ → Preferences → Updates**. **Notify me** checks daily and asks before installation. Choose **Automatic** to download updates and install on quit, or **Manual** to check only when you press **Check Now**.
 
