@@ -184,13 +184,16 @@ final class OverlayManager {
         fullScreenDisplays = FullScreenDetector.displaysShowingFullScreenApps()
         rebuild()
         for (id, o) in overlays {
-            o.scene.root.removeAction(forKey: "fade")
             if !fullScreenDisplays.contains(id) { o.orderFront() }
-            o.lights.setVisible(settings.lights)
-            o.scene.root.run(.fadeIn(withDuration: 0.8), withKey: "fade")
+            fadeIn(o)
         }
         updatePaused()
         startDockPolling()
+    }
+
+    private func fadeIn(_ o: Overlay) {
+        o.lights.setVisible(settings.lights)
+        o.scene.root.run(.fadeIn(withDuration: 0.8), withKey: "fade")
     }
 
     private func hide() {
@@ -286,7 +289,10 @@ final class OverlayManager {
                 o.scene.apply(settings)
                 applyLights(o)
             } else if visible {
-                overlays[id] = makeOverlay(for: screen)
+                // New overlays start out transparent. This display may have been connected long after `show()`.
+                let o = makeOverlay(for: screen)
+                overlays[id] = o
+                fadeIn(o)
             }
         }
         updatePaused()
